@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+component "Input CSV\n(IP, Domain)" as InputCsv
+component "loader.go\n(buffered reader, line by line)" as Loader
+queue "pairs channel\n(buffered)" as PairsChannel
+component "scan.go\nOrchestrator" as Scan
+component "builder.go" as Builder
+component "Target server" as Target
+component "parser.go" as Parser
+component "analyzer.go" as Analyzer
+queue "results channel\n(buffered)" as ResultsChannel
+component "writer.go\n(buffered writer)" as Writer
+component "Output CSV" as OutputCsv
+note bottom of Loader : 1 goroutine
+note bottom of Scan : N worker goroutines\n(configurable)
+note bottom of Writer : 1 goroutine
+InputCsv --> Loader : read CSV continuously\n(one line at a time)
+Loader --> PairsChannel : send <IP, Domain>
+PairsChannel --> Scan : receive pair
+Scan --> Builder : request ClientHello
+Builder --> Scan : ClientHello
+Scan --> Target : send ClientHello
+Target --> Scan : receive response
+Scan --> Parser : pass raw response
+Parser --> Scan : parsed ServerHello
+Scan --> Analyzer : pass parsed ServerHello
+Analyzer --> Scan : analysis result
+Scan --> ResultsChannel : send result
+ResultsChannel --> Writer : receive result
+Writer --> OutputCsv : write row
+@enduml
