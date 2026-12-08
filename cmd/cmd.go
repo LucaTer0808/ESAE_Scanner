@@ -7,17 +7,12 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/LucaTer0808/ESAE_Scanner/model"
 )
 
-type Configuration struct {
-	Workers       int
-	FilePath      string
-	OutputPath    string
-	BlocklistPath string
-}
-
-func processCliArgs() (Configuration, error) {
-	var cfg Configuration
+func ProcessCliArgs() (model.Configuration, error) {
+	var cfg model.Configuration
 
 	flag.IntVar(&cfg.Workers, "workers", 20, "Number of workers to use.")
 	flag.StringVar(&cfg.FilePath, "file", "./input.csv", "Path to file to process")
@@ -26,19 +21,19 @@ func processCliArgs() (Configuration, error) {
 	flag.Parse()
 
 	if cfg.Workers <= 0 {
-		return Configuration{}, fmt.Errorf("number of workers must be greater than zero. Received %d", cfg.Workers)
+		return model.Configuration{}, fmt.Errorf("number of workers must be greater than zero. Received %d", cfg.Workers)
 	}
 
 	if !isValidInPath(cfg.FilePath) {
-		return Configuration{}, fmt.Errorf("invalid file path: %s. Please provide an existing .csv file", cfg.FilePath)
+		return model.Configuration{}, fmt.Errorf("invalid file path: %s. Please provide an existing .csv file", cfg.FilePath)
 	}
 
 	if !isValidInPath(cfg.BlocklistPath) {
-		return Configuration{}, fmt.Errorf("invalid blocklist path: %s. Please provide an existing .csv file", cfg.BlocklistPath)
+		return model.Configuration{}, fmt.Errorf("invalid blocklist path: %s. Please provide an existing .csv file", cfg.BlocklistPath)
 	}
 
 	if !isValidOutPath(cfg.OutputPath) {
-		return Configuration{}, fmt.Errorf("invalid output path: %s. Please provide a .csv file that does not yet exist", cfg.OutputPath)
+		return model.Configuration{}, fmt.Errorf("invalid output path: %s. Please provide a .csv file that does not yet exist", cfg.OutputPath)
 	}
 
 	return cfg, nil
