@@ -16,6 +16,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	inputBuffer := make(chan model.Host, cfg.Workers*4)      // choice just from the top of our heads, we just want to keep every worker busy
-	outputBuffer := make(chan model.Analysis, cfg.Workers*4) // see above
+	inputChan := make(chan model.Host, cfg.Workers*4)      // choice just from the top of our heads, we just want to keep every worker busy
+	outputChan := make(chan model.Analysis, cfg.Workers*4) // see above
+
+	_, _ = inputChan, outputChan // just to surpress pipeline
 }
