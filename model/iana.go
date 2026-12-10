@@ -19,11 +19,9 @@ package model
 
 import utls "github.com/refraction-networking/utls"
 
-// AllIANACipherSuites maps assigned TLS cipher-suite names to uint16 values.
-// It includes rows from tls-parameters-4.csv whose Description starts with
-// TLS_ and does not end with _SCSV; signaling values, reserved and
-// unassigned ranges are excluded. The two bytes in Value are combined as
-// 0xHHLL. Recommended and DTLS-OK are not used as filters.
+// AllIANACipherSuites maps cipher-suite names to their values. It contains
+// every entry of tls-parameters-4.csv whose name starts with TLS_ and does
+// not end with _SCSV.
 var AllIANACipherSuites = map[string]uint16{
 	"TLS_NULL_WITH_NULL_NULL":                       0x0000,
 	"TLS_RSA_WITH_NULL_MD5":                         0x0001,
@@ -383,13 +381,9 @@ var AllIANACipherSuites = map[string]uint16{
 	"TLS_ECDHE_PSK_WITH_AES_128_CCM_SHA256":         0xD005,
 }
 
-// AllIANASupportedGroups maps assigned TLS supported-group names to uint16 IDs.
-// It includes rows from tls-parameters-8.csv with a single decimal Value
-// whose Description is neither Unassigned nor starts with Reserved. Ranges,
-// reserved values (including GREASE and private-use values), and unassigned
-// values are excluded; the suffix " (OBSOLETE)" is removed from names.
-// Recommended and DTLS-OK are not used as filters.
-var AllIANASupportedGroups = map[string]uint16{
+// AllIANASupportedGroups maps group names to their IDs. It contains every
+// entry of tls-parameters-8.csv that is neither Unassigned nor Reserved.
+var AllIANASupportedGroups = map[string]utls.CurveID{
 	"sect163k1":                       0x0001,
 	"sect163r1":                       0x0002,
 	"sect163r2":                       0x0003,
@@ -455,23 +449,26 @@ var AllIANASupportedGroups = map[string]uint16{
 	"arbitrary_explicit_char2_curves": 0xFF02,
 }
 
-// AllIANASignatureSchemeValues contains the assigned TLS SignatureScheme
-// values from tls-signaturescheme.csv in ascending order. Reserved and
-// unassigned values, ranges, and unnamed TLS 1.2 legacy compatibility
-// values (including DSA values) are excluded; named *_legacy schemes are
-// included. The names are omitted because they are not used by the scanner.
-// The values have the utls type so that they can be passed to the
-// signature_algorithms extension without conversion.
+// AllIANASignatureSchemeValues lists every named value of
+// tls-signaturescheme.csv plus the TLS 1.2 pairs for DSA and SHA-224, which
+// the registry only lists as reserved (see the script for the reasoning).
 var AllIANASignatureSchemeValues = []utls.SignatureScheme{
 	0x0201,
+	0x0202,
 	0x0203,
+	0x0301,
+	0x0302,
+	0x0303,
 	0x0401,
+	0x0402,
 	0x0403,
 	0x0420,
 	0x0501,
+	0x0502,
 	0x0503,
 	0x0520,
 	0x0601,
+	0x0602,
 	0x0603,
 	0x0620,
 	0x0704,

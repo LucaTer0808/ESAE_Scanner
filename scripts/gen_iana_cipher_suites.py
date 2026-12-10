@@ -21,7 +21,28 @@ VALUE_PATTERN = re.compile(r"0x([0-9A-Fa-f]{2}),0x([0-9A-Fa-f]{2})\Z")
 GROUP_VALUE_PATTERN = re.compile(r"[0-9]+\Z")
 GROUP_RANGE_PATTERN = re.compile(r"[0-9]+-[0-9]+\Z")
 SIGNATURE_SCHEME_VALUE_PATTERN = re.compile(r"0x([0-9A-Fa-f]{4})\Z")
+SIGNATURE_SCHEME_RANGE_PATTERN = re.compile(r"0x([0-9A-Fa-f]{4})-0x([0-9A-Fa-f]{4})\Z")
 OBSOLETE_SUFFIX = " (OBSOLETE)"
+BACKWARD_COMPATIBILITY = "Reserved for backward compatibility"
+
+# TLS 1.2 (RFC 5246) hash/signature pairs that the registry only lists as
+# "Reserved for backward compatibility". They are offered although RFC 8446,
+# 4.2.3 forbids it, so that the list never keeps a TLS 1.2 server from
+# selecting a cipher suite:
+#   - DSA pairs: no named value covers DSA keys, so DHE_DSS suites of a server
+#     with a DSA certificate would be missed without them.
+#   - RSA and ECDSA with SHA-224: complete the SHA-1/SHA-2 pairs.
+# The MD5 pairs (0x0101-0x0103) are left out: MD5 is broken, and an RSA key
+# works with any other offered hash.
+TLS12_LEGACY_SIGNATURE_SCHEMES = [
+    ("dsa_sha1_RESERVED", 0x0202),
+    ("rsa_pkcs1_sha224", 0x0301),
+    ("dsa_sha224", 0x0302),
+    ("ecdsa_sha224", 0x0303),
+    ("dsa_sha256_RESERVED", 0x0402),
+    ("dsa_sha384_RESERVED", 0x0502),
+    ("dsa_sha512_RESERVED", 0x0602),
+]
 
 
 def read_rows(path):
@@ -89,7 +110,19 @@ def read_groups_csv(path):
 def read_signature_schemes_csv(path):
     entries = []
     names = set()
+    backward_compatibility_ranges = []
     for row_number, name, raw_value in read_rows(path):
+        if name == BACKWARD_COMPATIBILITY:
+            match = SIGNATURE_SCHEME_RANGE_PATTERN.fullmatch(raw_value)
+            if match is not None:
+                backward_compatibility_ranges.append(
+                    (int(match.group(1), 16), int(match.group(2), 16))
+                )
+            else:
+                match = SIGNATURE_SCHEME_VALUE_PATTERN.fullmatch(raw_value)
+                if match is not None:
+                    value = int(match.group(1), 16)
+                    backward_compatibility_ranges.append((value, value))
         if not name or name == "Unassigned" or name.startswith("Reserved"):
             continue
 
@@ -102,13 +135,22 @@ def read_signature_schemes_csv(path):
 
         entries.append((name, int(match.group(1), 16)))
 
-    return entries
+    return entries, backward_compatibility_ranges
 
 
-def generate_map(variable, entries, doc_lines):
+def check_legacy_signature_schemes(backward_compatibility_ranges):
+    for name, value in TLS12_LEGACY_SIGNATURE_SCHEMES:
+        if not any(low <= value <= high for low, high in backward_compatibility_ranges):
+            raise ValueError(
+                f"TLS 1.2 legacy signature scheme {name} (0x{value:04X}) is not "
+                f"listed as {BACKWARD_COMPATIBILITY!r} in the signature-scheme CSV"
+            )
+
+
+def generate_map(variable, entries, doc_lines, value_type="uint16"):
     quoted_names = [(json.dumps(name), value) for name, value in entries]
     key_width = max((len(name) + 1 for name, _ in quoted_names), default=0)
-    lines = [*doc_lines, f"var {variable} = map[string]uint16{{"]
+    lines = [*doc_lines, f"var {variable} = map[string]{value_type}{{"]
     for name, value in quoted_names:
         key = f"{name}:"
         lines.append(f"\t{key}{' ' * (key_width - len(key) + 1)}0x{value:04X},")
@@ -116,8 +158,8 @@ def generate_map(variable, entries, doc_lines):
     return lines
 
 
-def generate_value_list(variable, entries, doc_lines):
-    values = sorted(value for _, value in entries)
+def generate_value_list(variable, entries, legacy_entries, doc_lines):
+    values = sorted(value for _, value in [*entries, *legacy_entries])
     for value, next_value in zip(values, values[1:]):
         if value == next_value:
             raise ValueError(f"duplicate signature-scheme value 0x{value:04X}")
@@ -156,11 +198,9 @@ def generate_go(entries, group_entries, signature_scheme_entries):
         "AllIANACipherSuites",
         entries,
         [
-            "// AllIANACipherSuites maps assigned TLS cipher-suite names to uint16 values.",
-            "// It includes rows from tls-parameters-4.csv whose Description starts with",
-            "// TLS_ and does not end with _SCSV; signaling values, reserved and",
-            "// unassigned ranges are excluded. The two bytes in Value are combined as",
-            "// 0xHHLL. Recommended and DTLS-OK are not used as filters.",
+            "// AllIANACipherSuites maps cipher-suite names to their values. It contains",
+            "// every entry of tls-parameters-4.csv whose name starts with TLS_ and does",
+            "// not end with _SCSV.",
         ],
     ))
     lines.append("")
@@ -168,26 +208,20 @@ def generate_go(entries, group_entries, signature_scheme_entries):
         "AllIANASupportedGroups",
         group_entries,
         [
-            "// AllIANASupportedGroups maps assigned TLS supported-group names to uint16 IDs.",
-            "// It includes rows from tls-parameters-8.csv with a single decimal Value",
-            "// whose Description is neither Unassigned nor starts with Reserved. Ranges,",
-            "// reserved values (including GREASE and private-use values), and unassigned",
-            "// values are excluded; the suffix \" (OBSOLETE)\" is removed from names.",
-            "// Recommended and DTLS-OK are not used as filters.",
+            "// AllIANASupportedGroups maps group names to their IDs. It contains every",
+            "// entry of tls-parameters-8.csv that is neither Unassigned nor Reserved.",
         ],
+        value_type="utls.CurveID",
     ))
     lines.append("")
     lines.extend(generate_value_list(
         "AllIANASignatureSchemeValues",
         signature_scheme_entries,
+        TLS12_LEGACY_SIGNATURE_SCHEMES,
         [
-            "// AllIANASignatureSchemeValues contains the assigned TLS SignatureScheme",
-            "// values from tls-signaturescheme.csv in ascending order. Reserved and",
-            "// unassigned values, ranges, and unnamed TLS 1.2 legacy compatibility",
-            "// values (including DSA values) are excluded; named *_legacy schemes are",
-            "// included. The names are omitted because they are not used by the scanner.",
-            "// The values have the utls type so that they can be passed to the",
-            "// signature_algorithms extension without conversion.",
+            "// AllIANASignatureSchemeValues lists every named value of",
+            "// tls-signaturescheme.csv plus the TLS 1.2 pairs for DSA and SHA-224, which",
+            "// the registry only lists as reserved (see the script for the reasoning).",
         ],
     ))
     lines.append("")
@@ -237,9 +271,12 @@ def main():
         group_entries = read_groups_csv(args.groups_csv_file)
         if not group_entries:
             raise ValueError("no matching supported-group entries found")
-        signature_scheme_entries = read_signature_schemes_csv(args.signature_schemes_csv_file)
+        signature_scheme_entries, backward_compatibility_ranges = read_signature_schemes_csv(
+            args.signature_schemes_csv_file
+        )
         if not signature_scheme_entries:
             raise ValueError("no matching signature-scheme entries found")
+        check_legacy_signature_schemes(backward_compatibility_ranges)
         OUTPUT_PATH.write_text(
             generate_go(entries, group_entries, signature_scheme_entries), encoding="utf-8"
         )
@@ -249,7 +286,8 @@ def main():
 
     print(
         f"Wrote {len(entries)} cipher suites, {len(group_entries)} supported groups and "
-        f"{len(signature_scheme_entries)} signature-scheme values to {OUTPUT_PATH}"
+        f"{len(signature_scheme_entries) + len(TLS12_LEGACY_SIGNATURE_SCHEMES)} "
+        f"signature-scheme values to {OUTPUT_PATH}"
     )
     return 0
 

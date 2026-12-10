@@ -2,21 +2,29 @@ package builder
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 	utls "github.com/refraction-networking/utls"
 )
 
 // all key share groups utls can compute keys for
-var utlsSupportedKeyShareGroups = map[uint16]struct{}{
-	uint16(utls.X25519):         {},
-	uint16(utls.CurveP256):      {},
-	uint16(utls.CurveP384):      {},
-	uint16(utls.CurveP521):      {},
-	uint16(utls.X25519MLKEM768): {},
+var utlsSupportedKeyShareGroups = map[utls.CurveID]struct{}{
+	utls.X25519:         {},
+	utls.CurveP256:      {},
+	utls.CurveP384:      {},
+	utls.CurveP521:      {},
+	utls.X25519MLKEM768: {},
 }
 
-func BuildClientHello(serverName string, maxVersion uint16, cipherSuites, groups []uint16, sendKeyShareGroups bool) (*utls.ClientHelloSpec, error) {
+var validTLSVersions = map[uint16]struct{}{
+	utls.VersionTLS10: {},
+	utls.VersionTLS11: {},
+	utls.VersionTLS12: {},
+	utls.VersionTLS13: {},
+}
+
+func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint16, groups []utls.CurveID, sendKeyShareGroups bool) (*utls.ClientHelloSpec, error) {
 	if len(cipherSuites) == 0 {
 		return nil, fmt.Errorf("cipher suites must not be empty")
 	}
@@ -25,10 +33,14 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites, groups
 		return nil, fmt.Errorf("serverName must not be empty")
 	}
 
+	if _, ok := validTLSVersions[maxVersion]; !ok {
+		return nil, fmt.Errorf("max version %d is invalid", maxVersion)
+	}
+
 	spec := &utls.ClientHelloSpec{
 		TLSVersMin:         utls.VersionTLS10, // we don't care for SSL but also don't want to abort connections that could offer any TLS server
 		TLSVersMax:         maxVersion,
-		CipherSuites:       cipherSuites,
+		CipherSuites:       slices.Clone(cipherSuites),
 		CompressionMethods: []uint8{0}, // only value that works for all TLS versions and since we don't care about it in our analysis, we just use that
 	}
 
@@ -36,7 +48,7 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites, groups
 
 	if len(groups) > 0 {
 		spec.Extensions = append(spec.Extensions, &utls.SupportedCurvesExtension{
-			Curves: toCurveIDs(groups),
+			Curves: slices.Clone(groups),
 		})
 		spec.Extensions = append(spec.Extensions, &utls.SupportedPointsExtension{
 			SupportedPoints: []uint8{0}, // only value that works with all TLS versions. Since we don't care about it in the analysis, we just use it
@@ -44,7 +56,7 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites, groups
 	}
 
 	spec.Extensions = append(spec.Extensions, &utls.SignatureAlgorithmsExtension{
-		SupportedSignatureAlgorithms: model.AllIANASignatureSchemeValues,
+		SupportedSignatureAlgorithms: slices.Clone(model.AllIANASignatureSchemeValues),
 	})
 
 	if maxVersion != utls.VersionTLS13 {
@@ -68,7 +80,7 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites, groups
 	if sendKeyShareGroups {
 		for _, group := range groups {
 			if _, ok := utlsSupportedKeyShareGroups[group]; ok {
-				keyShares = append(keyShares, utls.KeyShare{Group: utls.CurveID(group)})
+				keyShares = append(keyShares, utls.KeyShare{Group: group})
 			}
 		}
 	}
@@ -76,12 +88,4 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites, groups
 	spec.Extensions = append(spec.Extensions, &utls.KeyShareExtension{KeyShares: keyShares})
 
 	return spec, nil
-}
-
-func toCurveIDs(groups []uint16) []utls.CurveID {
-	curves := make([]utls.CurveID, len(groups))
-	for i, group := range groups {
-		curves[i] = utls.CurveID(group)
-	}
-	return curves
 }
