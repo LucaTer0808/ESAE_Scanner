@@ -82,7 +82,7 @@ func LoadHosts(inputPath string, blocklist *model.Blocklist, inputChan chan<- mo
 func LoadBlockList(path string) (model.Blocklist, error) {
 	block, err := os.Open(path)
 	if err != nil {
-		return model.NewBlocklist(), fmt.Errorf("error opening block list file: %s", err)
+		return model.NewBlocklist(), fmt.Errorf("error opening block list file: %w", err)
 	}
 	defer block.Close()
 
@@ -108,6 +108,10 @@ func LoadBlockList(path string) (model.Blocklist, error) {
 		} else {
 			log.Printf("Ignoring invalid blocklist entry on line %d: %q", lineCounter, line)
 		}
+	}
+
+	if err := scanner.Err(); err != nil {
+		return model.NewBlocklist(), fmt.Errorf("error reading block list file at line %d: %w", lineCounter, err)
 	}
 
 	return blocklist, nil
