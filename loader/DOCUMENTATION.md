@@ -53,7 +53,7 @@ Example of a valid blocklist:
 203.0.113.5
 ```
 
-If the file cannot be opened, the function returns an empty blocklist together with an error and **main.go** terminates the program. This way a scan is never started without the blocklist being applied.
+If the file cannot be opened or a read error occurs in the middle of the file, the function returns an empty blocklist together with an error and **main.go** terminates the program. This way a scan is never started without the complete blocklist being applied.
 
 ## LoadHosts
 
@@ -100,5 +100,4 @@ Since a header row such as `ip,domain` does not contain a valid IPv4 address, it
 ## Notes
 
 - The command line arguments are validated in **cmd.go**, which currently requires the input file as well as the blocklist file to exist and to end in `.csv`. The content of the blocklist is nevertheless read as plain text with one entry per line.
-- `LoadBlockList` does not check the error of the scanner after the loop. A read error in the middle of the file therefore results in a blocklist that only contains the entries read until that point.
 - The tuning values used by the loader, namely the capacity of the input channel (`Workers * 4`) and the buffer size of the reader (64 KiB), are based on best practices we found during our research. We did not benchmark or test these values ourselves, so they are not guaranteed to be optimal for this scanner.

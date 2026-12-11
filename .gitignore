@@ -33,5 +33,9 @@ go.work.sum
 .idea/
 .vscode/
 
+# Ignore lock files of csv
+
+__pycache__/
+
 # Exclude executable in case someone builds it and then commits it
 /ESAE_Scanner
