@@ -1,7 +1,6 @@
 package builder
 
 import (
-	"fmt"
 	"slices"
 
 	"github.com/LucaTer0808/ESAE_Scanner/model"
@@ -17,26 +16,7 @@ var utlsSupportedKeyShareGroups = map[utls.CurveID]struct{}{
 	utls.X25519MLKEM768: {},
 }
 
-var validTLSVersions = map[uint16]struct{}{
-	utls.VersionTLS10: {},
-	utls.VersionTLS11: {},
-	utls.VersionTLS12: {},
-	utls.VersionTLS13: {},
-}
-
-func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint16, groups []utls.CurveID, sendKeyShareGroups bool) (*utls.ClientHelloSpec, error) {
-	if len(cipherSuites) == 0 {
-		return nil, fmt.Errorf("cipher suites must not be empty")
-	}
-
-	if serverName == "" {
-		return nil, fmt.Errorf("serverName must not be empty")
-	}
-
-	if _, ok := validTLSVersions[maxVersion]; !ok {
-		return nil, fmt.Errorf("max version %d is invalid", maxVersion)
-	}
-
+func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint16, groups []utls.CurveID, sendKeyShareGroups bool) *utls.ClientHelloSpec {
 	spec := &utls.ClientHelloSpec{
 		TLSVersMin:         utls.VersionTLS10, // we don't care for SSL but also don't want to abort connections that could offer any TLS server
 		TLSVersMax:         maxVersion,
@@ -60,7 +40,7 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint1
 	})
 
 	if maxVersion != utls.VersionTLS13 {
-		return spec, nil
+		return spec
 	}
 
 	spec.Extensions = append(spec.Extensions, &utls.SupportedVersionsExtension{
@@ -71,7 +51,7 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint1
 	// with the key_share extension to get in the way and maybe be the secret cause of the error.
 	// Hence, we then do not set that extension.
 	if len(groups) == 0 {
-		return spec, nil
+		return spec
 	}
 
 	var keyShares []utls.KeyShare
@@ -87,5 +67,5 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint1
 
 	spec.Extensions = append(spec.Extensions, &utls.KeyShareExtension{KeyShares: keyShares})
 
-	return spec, nil
+	return spec
 }
