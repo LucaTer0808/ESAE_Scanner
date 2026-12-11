@@ -3,7 +3,7 @@ package model
 type TlsResult int
 
 const (
-	TlsSuccess     TlsResult = iota // the server answered with a TLS 1.3 ServerHello (or HelloRetryRequest)
+	TlsSuccess     TlsResult = iota // the server answered with a ServerHello of the requested version (or HelloRetryRequest)
 	TlsDowngrade                    // the server answered with a ServerHello of a lower TLS version
 	TlsAbort                        // no ServerHello was received (alert, reset, timeout, ...)
 	TlsUnreachable                  // the TCP connection could not be established

@@ -33,8 +33,8 @@ func SupportsTLSVersion(host model.Host, tlsVersion uint16) model.TlsResult {
 		return model.TlsAbort
 	}
 
-	// The negotiated version is first extracted from the Vers field which resembles the legacy_version/server_version field.
-	// If additionally the supported_version extension is set, we prefer that since it is the go-to way for TLS1.3.
+	// Up to TLS 1.2, the negotiated version is in Vers (legacy_version/server_version). TLS 1.3 fixes Vers to 0x0303
+	// and puts the negotiated version in the supported_versions extension, which utls stores in SupportedVersion.
 	negotiated := serverHello.Vers
 	if serverHello.SupportedVersion != 0 {
 		negotiated = serverHello.SupportedVersion
