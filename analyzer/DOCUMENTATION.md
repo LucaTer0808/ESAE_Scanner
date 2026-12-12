@@ -6,7 +6,7 @@ Analyzers build and send their own probes. Each probe targets the host's IPv4 ad
 
 ## SupportedTLSVersions
 
-`SupportedTLSVersions(host)` probes TLS 1.3, 1.2, 1.1, and 1.0 with all known cipher suites. It returns a result for each version and joins probe errors, prefixing each with its TLS version.
+`SupportedTLSVersions(host)` probes TLS 1.3, 1.2, 1.1, and 1.0. The TLS 1.3 probe offers all known suites so a server without TLS 1.3 can still answer with a lower version; probes for TLS 1.2 and lower offer only suites for those versions. It returns a result for each version and joins probe errors, prefixing each with its TLS version.
 
 | Result | Meaning |
 |---|---|
@@ -19,9 +19,9 @@ The negotiated version is `ServerHello.SupportedVersion` when non-zero, otherwis
 
 ## AnalyseSupportedCipherSuites
 
-`AnalyseSupportedCipherSuites(host, tlsVersion)` returns the supported suites for one TLS version and a `model.Preference`. Call it for versions that returned `TlsSuccess`.
+`AnalyseSupportedCipherSuites(host, tlsVersion)` returns the supported suites for one TLS version and a `model.Preference`. Call it for versions that returned `TlsSuccess`. TLS 1.3 probes use `model.AllTLS13CipherSuites`; TLS 1.2 and lower use `model.AllTLS12OrLowerCipherSuites`.
 
-It offers all known suites, then repeats the probe without suites already found. The selected suites are returned in server-selection order. After the first two are found, it offers them in reverse order to classify preference:
+It offers the suites assigned to the requested version, then repeats the probe without suites already found. The selected suites are returned in server-selection order. After the first two are found, it offers them in reverse order to classify preference:
 
 | Preference | Meaning |
 |---|---|
@@ -33,6 +33,6 @@ The preference describes only the first two selected suites. Errors are returned
 
 ## AnalyseSupportedGroups
 
-`AnalyseSupportedGroups(host, sendKeyShareGroups)` enumerates supported TLS 1.3 groups and returns a `model.Preference`. It uses `SelectedGroup` for a HelloRetryRequest and `ServerShare.Group` for a regular ServerHello.
+`AnalyseSupportedGroups(host, sendKeyShareGroups)` enumerates supported TLS 1.3 groups and returns a `model.Preference`. It offers `model.AllTLS13CipherSuites` and uses `SelectedGroup` for a HelloRetryRequest or `ServerShare.Group` for a regular ServerHello.
 
 Run it once with `sendKeyShareGroups` false and once with it true to compare selection order with and without offered key shares. Preference is determined from the first two selected groups using the same meanings as above. Errors are returned with the groups found so far; `UnofferedGroupError` reports a group selected outside the current offer.
