@@ -24,6 +24,8 @@ For TLS 1.3 the `supported_versions` extension lists TLS 1.3 down to TLS 1.0. If
 
 For the older versions the extension is not sent, so the server only sees the version field of the ClientHello.
 
+Unsupported-version probes and the TLS 1.3 unsupported-group probe restrict `supported_versions` after building. For TLS 1.2 and lower, the extension is appended because the builder omits it.
+
 ## Why key shares are optional
 
 Without key shares, a TLS 1.3 server answers with a HelloRetryRequest that names the group it selects on its own. This is the cleaner way to enumerate groups, because a key share that is already present can influence the choice of the server. It also keeps the ClientHello small.

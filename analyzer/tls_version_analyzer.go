@@ -2,7 +2,6 @@ package analyzer
 
 import (
 	"errors"
-	"fmt"
 	"log"
 
 	"github.com/LucaTer0808/ESAE_Scanner/builder"
@@ -13,10 +12,8 @@ import (
 )
 
 // SupportedTLSVersions probes TLS 1.3, 1.2, 1.1 and 1.0 and returns the result per version.
-// Errors of the individual probes are joined and returned alongside the results.
-func SupportedTLSVersions(host model.Host) (map[uint16]model.TlsResult, error) {
+func SupportedTLSVersions(host model.Host) map[uint16]model.TlsResult {
 	result := make(map[uint16]model.TlsResult, 4)
-	var probeErrors []error
 
 	for _, tlsVersion := range []uint16{
 		utls.VersionTLS13,
@@ -24,31 +21,22 @@ func SupportedTLSVersions(host model.Host) (map[uint16]model.TlsResult, error) {
 		utls.VersionTLS11,
 		utls.VersionTLS10,
 	} {
-		tlsResult, err := supportsTLSVersion(host, tlsVersion)
-		result[tlsVersion] = tlsResult
-		if err != nil {
-			probeErrors = append(probeErrors, fmt.Errorf("TLS version 0x%04x: %w", tlsVersion, err))
-		}
+		result[tlsVersion] = supportsTLSVersion(host, tlsVersion)
 	}
 
-	return result, errors.Join(probeErrors...)
+	return result
 }
 
 // supportsTLSVersion sends a ClientHello for the given TLS version and classifies the server's answer.
-func supportsTLSVersion(host model.Host, tlsVersion uint16) (model.TlsResult, error) {
+func supportsTLSVersion(host model.Host, tlsVersion uint16) model.TlsResult {
 	if _, ok := model.ValidTLSVersions[tlsVersion]; !ok {
 		log.Fatalf("Invalid TLS version  passed: %d. This is a programming error!", tlsVersion)
-	}
-
-	cipherSuites := model.AllTLS12OrLowerCipherSuites
-	if tlsVersion == utls.VersionTLS13 {
-		cipherSuites = model.AllCipherSuites
 	}
 
 	clientHello := builder.BuildClientHello(
 		host.Domain,
 		tlsVersion,
-		cipherSuites,
+		model.CipherSuitesForTLSVersion(tlsVersion),
 		model.AllGroups,
 		false,
 	)
@@ -56,21 +44,21 @@ func supportsTLSVersion(host model.Host, tlsVersion uint16) (model.TlsResult, er
 	serverHello, err := connection.SendClientHello(clientHello, host.IPv4)
 
 	if _, ok := errors.AsType[*model.HostUnreachableError](err); ok {
-		return model.TlsError, err
+		return model.TlsError
 	}
 
 	if _, ok := errors.AsType[*model.HandshakeTimeoutError](err); ok {
-		return model.TlsError, err
+		return model.TlsError
 	}
 
 	// Assumption: If the host was reached but an error occurred or no ServerHello was received, we count that as ABORT
 	if err != nil || serverHello == nil {
-		return model.TlsAbort, nil
+		return model.TlsAbort
 	}
 
 	if utils.NegotiatedVersion(*serverHello) == tlsVersion {
-		return model.TlsSuccess, nil
+		return model.TlsSuccess
 	}
 
-	return model.TlsDowngrade, nil // should never happen for TLS1.0
+	return model.TlsDowngrade // should never happen for TLS1.0
 }
