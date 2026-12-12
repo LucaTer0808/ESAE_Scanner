@@ -191,7 +191,12 @@ def generate_go(entries, group_entries, signature_scheme_entries):
         "",
         "package model",
         "",
-        "import utls \"github.com/refraction-networking/utls\"",
+        "import (",
+        "\t\"maps\"",
+        "\t\"slices\"",
+        "",
+        "\tutls \"github.com/refraction-networking/utls\"",
+        ")",
         "",
     ]
     lines.extend(generate_map(
@@ -225,6 +230,14 @@ def generate_go(entries, group_entries, signature_scheme_entries):
         ],
     ))
     lines.append("")
+    lines.extend([
+        "// AllCipherSuites contains the cipher-suite values, sorted in ascending order.",
+        "var AllCipherSuites = slices.Sorted(maps.Values(AllIANACipherSuites))",
+        "",
+        "// AllGroups contains the supported-group values, sorted in ascending order.",
+        "var AllGroups = slices.Sorted(maps.Values(AllIANASupportedGroups))",
+        "",
+    ])
     return "\n".join(lines)
 
 

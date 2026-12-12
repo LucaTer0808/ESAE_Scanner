@@ -28,5 +28,5 @@ func main() {
 
 	go loader.LoadHosts(cfg.FilePath, &blocklist, inputChan)
 
-	_, _ = inputChan, outputChan // just to surpress pipeline
+	_, _ = inputChan, outputChan // temporarily mark the channels as used until the worker pipeline is wired up
 }

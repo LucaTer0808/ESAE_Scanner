@@ -1,44 +1,15 @@
 package builder
 
 import (
-	"fmt"
 	"slices"
 
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 	utls "github.com/refraction-networking/utls"
 )
 
-// all key share groups utls can compute keys for
-var utlsSupportedKeyShareGroups = map[utls.CurveID]struct{}{
-	utls.X25519:         {},
-	utls.CurveP256:      {},
-	utls.CurveP384:      {},
-	utls.CurveP521:      {},
-	utls.X25519MLKEM768: {},
-}
-
-var validTLSVersions = map[uint16]struct{}{
-	utls.VersionTLS10: {},
-	utls.VersionTLS11: {},
-	utls.VersionTLS12: {},
-	utls.VersionTLS13: {},
-}
-
-func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint16, groups []utls.CurveID, sendKeyShareGroups bool) (*utls.ClientHelloSpec, error) {
-	if len(cipherSuites) == 0 {
-		return nil, fmt.Errorf("cipher suites must not be empty")
-	}
-
-	if serverName == "" {
-		return nil, fmt.Errorf("serverName must not be empty")
-	}
-
-	if _, ok := validTLSVersions[maxVersion]; !ok {
-		return nil, fmt.Errorf("max version %d is invalid", maxVersion)
-	}
-
+func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint16, groups []utls.CurveID, sendKeyShareGroups bool) *utls.ClientHelloSpec {
 	spec := &utls.ClientHelloSpec{
-		TLSVersMin:         utls.VersionTLS10, // we don't care for SSL but also don't want to abort connections that could offer any TLS server
+		TLSVersMin:         utls.VersionTLS10, // SSL is out of scope; TLS 1.0 is the lowest version we want to accept
 		TLSVersMax:         maxVersion,
 		CipherSuites:       slices.Clone(cipherSuites),
 		CompressionMethods: []uint8{0}, // only value that works for all TLS versions and since we don't care about it in our analysis, we just use that
@@ -60,7 +31,7 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint1
 	})
 
 	if maxVersion != utls.VersionTLS13 {
-		return spec, nil
+		return spec
 	}
 
 	spec.Extensions = append(spec.Extensions, &utls.SupportedVersionsExtension{
@@ -68,18 +39,18 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint1
 	}) // to allow the server downgrading, RFC 8446 demands ordering according to preferences!
 
 	// if we test error handling for missing groups, we don't want potential issues
-	// with the key_share extension to get in the way and maybe be the secret cause of the error.
+	// with the key_share extension to get in the way and maybe be the hidden cause of the error.
 	// Hence, we then do not set that extension.
 	if len(groups) == 0 {
-		return spec, nil
+		return spec
 	}
 
 	var keyShares []utls.KeyShare
 
-	// RFC 8446 demands for all key share groups to also appear in the supported_curves extension
+	// RFC 8446 requires every key share group to also appear in the supported_groups extension.
 	if sendKeyShareGroups {
 		for _, group := range groups {
-			if _, ok := utlsSupportedKeyShareGroups[group]; ok {
+			if _, ok := model.UtlsSupportedKeyShareGroups[group]; ok {
 				keyShares = append(keyShares, utls.KeyShare{Group: group})
 			}
 		}
@@ -87,5 +58,5 @@ func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint1
 
 	spec.Extensions = append(spec.Extensions, &utls.KeyShareExtension{KeyShares: keyShares})
 
-	return spec, nil
+	return spec
 }

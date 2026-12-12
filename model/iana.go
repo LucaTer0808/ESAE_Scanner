@@ -17,7 +17,12 @@
 
 package model
 
-import utls "github.com/refraction-networking/utls"
+import (
+	"maps"
+	"slices"
+
+	utls "github.com/refraction-networking/utls"
+)
 
 // AllIANACipherSuites maps cipher-suite names to their values. It contains
 // every entry of tls-parameters-4.csv whose name starts with TLS_ and does
@@ -513,3 +518,9 @@ var AllIANASignatureSchemeValues = []utls.SignatureScheme{
 	0x091B,
 	0x091C,
 }
+
+// AllCipherSuites contains the cipher-suite values, sorted in ascending order.
+var AllCipherSuites = slices.Sorted(maps.Values(AllIANACipherSuites))
+
+// AllGroups contains the supported-group values, sorted in ascending order.
+var AllGroups = slices.Sorted(maps.Values(AllIANASupportedGroups))
