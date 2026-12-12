@@ -62,7 +62,7 @@ func analyseSelectedGroup(host model.Host, sendKeyShareGroups bool, groups []utl
 	clientHello := builder.BuildClientHello(
 		host.Domain,
 		utls.VersionTLS13,
-		model.AllCipherSuites,
+		model.AllTLS13CipherSuites,
 		groups,
 		sendKeyShareGroups,
 	)

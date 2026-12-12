@@ -40,10 +40,15 @@ func supportsTLSVersion(host model.Host, tlsVersion uint16) (model.TlsResult, er
 		log.Fatalf("Invalid TLS version  passed: %d. This is a programming error!", tlsVersion)
 	}
 
+	cipherSuites := model.AllTLS12OrLowerCipherSuites
+	if tlsVersion == utls.VersionTLS13 {
+		cipherSuites = model.AllCipherSuites
+	}
+
 	clientHello := builder.BuildClientHello(
 		host.Domain,
 		tlsVersion,
-		model.AllCipherSuites,
+		cipherSuites,
 		model.AllGroups,
 		false,
 	)
