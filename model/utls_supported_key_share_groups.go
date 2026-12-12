@@ -2,7 +2,7 @@ package model
 
 import utls "github.com/refraction-networking/utls"
 
-// UtlsSupportedKeyShareGroups Does not contain some draft versions
+// UtlsSupportedKeyShareGroups lists groups for which utls can generate key shares.
 var UtlsSupportedKeyShareGroups = map[utls.CurveID]struct{}{
 	utls.X25519:         {},
 	utls.CurveP256:      {},

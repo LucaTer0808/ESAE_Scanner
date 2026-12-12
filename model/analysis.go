@@ -1,5 +1,6 @@
 package model
 
+// Analysis holds the scan results for one host.
 type Analysis struct {
 	count                 int
 	TLSResults            map[TLSVersion]TlsResult

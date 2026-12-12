@@ -7,6 +7,8 @@ import (
 	utls "github.com/refraction-networking/utls"
 )
 
+// BuildClientHello creates a ClientHello specification from the requested server name and TLS parameters.
+// It optionally adds key shares for groups supported by utls.
 func BuildClientHello(serverName string, maxVersion uint16, cipherSuites []uint16, groups []utls.CurveID, sendKeyShareGroups bool) *utls.ClientHelloSpec {
 	spec := &utls.ClientHelloSpec{
 		TLSVersMin:         utls.VersionTLS10, // SSL is out of scope; TLS 1.0 is the lowest version we want to accept

@@ -11,6 +11,7 @@ import (
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 )
 
+// ProcessCliArgs parses command-line flags and validates the resulting configuration.
 func ProcessCliArgs() (model.Configuration, error) {
 	var cfg model.Configuration
 
@@ -39,6 +40,7 @@ func ProcessCliArgs() (model.Configuration, error) {
 	return cfg, nil
 }
 
+// isValidInPath reports whether path exists and has a .csv extension.
 func isValidInPath(path string) bool {
 	base := filepath.Base(path)
 	lower := strings.ToLower(base)
@@ -49,6 +51,7 @@ func isValidInPath(path string) bool {
 		err == nil
 }
 
+// isValidOutPath reports whether path names a CSV file that does not exist.
 func isValidOutPath(path string) bool {
 	base := filepath.Base(path)
 	lower := strings.ToLower(base)
