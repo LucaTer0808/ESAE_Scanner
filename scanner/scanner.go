@@ -8,8 +8,7 @@ import (
 	utls "github.com/refraction-networking/utls"
 )
 
-// ScanTarget analyses the TLS versions and cipher suites of every host from the hosts channel and sends one
-// analysis per host to the ana channel.
+// ScanTarget probes hosts for TLS versions, cipher suites, and groups and sends one Analysis per host to ana.
 func ScanTarget(hosts <-chan model.Host, ana chan<- model.Analysis, wg *sync.WaitGroup) {
 	defer wg.Done()
 
@@ -18,7 +17,7 @@ func ScanTarget(hosts <-chan model.Host, ana chan<- model.Analysis, wg *sync.Wai
 		_ = versionErr
 
 		cipherSuitesByVersion := make(map[uint16][]uint16)
-		cipherSuitePreferences := make(map[uint16]model.CipherSuitePreference)
+		cipherSuitePreferences := make(map[uint16]model.Preference)
 		cipherSuiteErrors := make(map[uint16]error)
 
 		for _, tlsVersion := range []uint16{
@@ -37,9 +36,12 @@ func ScanTarget(hosts <-chan model.Host, ana chan<- model.Analysis, wg *sync.Wai
 			cipherSuiteErrors[tlsVersion] = err
 		}
 
-		_ = cipherSuitesByVersion
-		_ = cipherSuitePreferences
-		_ = cipherSuiteErrors
+		if supportedTLSVersions[utls.VersionTLS13] == model.TlsSuccess {
+			groups, preferences, err := analyzer.AnalyseSupportedGroups(host, false)
+			groupsWithKeyShare, preferencesWithKeyShare, errWithKeyShare := analyzer.AnalyseSupportedGroups(host, true)
+
+			_, _, _, _, _, _ = groups, groupsWithKeyShare, preferences, preferencesWithKeyShare, err, errWithKeyShare
+		}
 
 		ana <- model.Analysis{}
 

@@ -1,6 +1,10 @@
 package model
 
-import "fmt"
+import (
+	"fmt"
+
+	utls "github.com/refraction-networking/utls"
+)
 
 // HostUnreachableError is returned when the TCP connection to the host could not be established.
 type HostUnreachableError struct {
@@ -43,4 +47,14 @@ type UnofferedCipherSuiteError struct {
 // Error returns the error message including the selected cipher suite.
 func (e *UnofferedCipherSuiteError) Error() string {
 	return fmt.Sprintf("server selected cipher suite 0x%04x that was not offered", e.CipherSuite)
+}
+
+// UnofferedGroupError is returned when a server selects a group that was not offered.
+type UnofferedGroupError struct {
+	Group utls.CurveID
+}
+
+// Error returns the selected group that was not offered.
+func (e *UnofferedGroupError) Error() string {
+	return fmt.Sprintf("server selected group 0x%04x that was not offered", e.Group)
 }
