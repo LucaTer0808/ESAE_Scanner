@@ -2,26 +2,40 @@ package analyzer
 
 import (
 	"errors"
+	"fmt"
 	"log"
 
 	"github.com/LucaTer0808/ESAE_Scanner/builder"
 	"github.com/LucaTer0808/ESAE_Scanner/connection"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
+	"github.com/LucaTer0808/ESAE_Scanner/utils"
 	utls "github.com/refraction-networking/utls"
 )
 
-func SupportedTLSVersions(host model.Host) map[uint16]model.TlsResult {
+// SupportedTLSVersions probes TLS 1.3, 1.2, 1.1 and 1.0 and returns the result per version.
+// Errors of the individual probes are joined and returned alongside the results.
+func SupportedTLSVersions(host model.Host) (map[uint16]model.TlsResult, error) {
 	result := make(map[uint16]model.TlsResult, 4)
+	var probeErrors []error
 
-	result[utls.VersionTLS13] = supportsTLSVersion(host, utls.VersionTLS13)
-	result[utls.VersionTLS12] = supportsTLSVersion(host, utls.VersionTLS12)
-	result[utls.VersionTLS11] = supportsTLSVersion(host, utls.VersionTLS11)
-	result[utls.VersionTLS10] = supportsTLSVersion(host, utls.VersionTLS10)
+	for _, tlsVersion := range []uint16{
+		utls.VersionTLS13,
+		utls.VersionTLS12,
+		utls.VersionTLS11,
+		utls.VersionTLS10,
+	} {
+		tlsResult, err := supportsTLSVersion(host, tlsVersion)
+		result[tlsVersion] = tlsResult
+		if err != nil {
+			probeErrors = append(probeErrors, fmt.Errorf("TLS version 0x%04x: %w", tlsVersion, err))
+		}
+	}
 
-	return result
+	return result, errors.Join(probeErrors...)
 }
 
-func supportsTLSVersion(host model.Host, tlsVersion uint16) model.TlsResult {
+// supportsTLSVersion sends a ClientHello for the given TLS version and classifies the server's answer.
+func supportsTLSVersion(host model.Host, tlsVersion uint16) (model.TlsResult, error) {
 	if _, ok := model.ValidTLSVersions[tlsVersion]; !ok {
 		log.Fatalf("Invalid TLS version  passed: %d. This is a programming error!", tlsVersion)
 	}
@@ -37,24 +51,21 @@ func supportsTLSVersion(host model.Host, tlsVersion uint16) model.TlsResult {
 	serverHello, err := connection.SendClientHello(clientHello, host.IPv4)
 
 	if _, ok := errors.AsType[*model.HostUnreachableError](err); ok {
-		return model.TlsUnreachable
+		return model.TlsError, err
+	}
+
+	if _, ok := errors.AsType[*model.HandshakeTimeoutError](err); ok {
+		return model.TlsError, err
 	}
 
 	// Assumption: If the host was reached but an error occurred or no ServerHello was received, we count that as ABORT
 	if err != nil || serverHello == nil {
-		return model.TlsAbort
+		return model.TlsAbort, nil
 	}
 
-	// Up to TLS 1.2, the negotiated version is in Vers (legacy_version/server_version). TLS 1.3 fixes Vers to 0x0303
-	// and puts the negotiated version in the supported_versions extension, which utls stores in SupportedVersion.
-	negotiated := serverHello.Vers
-	if serverHello.SupportedVersion != 0 {
-		negotiated = serverHello.SupportedVersion
+	if utils.NegotiatedVersion(*serverHello) == tlsVersion {
+		return model.TlsSuccess, nil
 	}
 
-	if negotiated == tlsVersion {
-		return model.TlsSuccess
-	}
-
-	return model.TlsDowngrade // should never happen for TLS1.0
+	return model.TlsDowngrade, nil // should never happen for TLS1.0
 }

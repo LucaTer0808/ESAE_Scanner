@@ -1,6 +1,7 @@
 package connection
 
 import (
+	"errors"
 	"net"
 	"time"
 
@@ -13,6 +14,7 @@ const (
 	handshakeTimeout = 10 * time.Second
 )
 
+// SendClientHello sends the given ClientHello to the host on port 443 and returns the ServerHello it answers with.
 func SendClientHello(ch *utls.ClientHelloSpec, ipv4 string) (*utls.PubServerHelloMsg, error) {
 	conn, err := buildConnection(ipv4)
 	if err != nil {
@@ -28,9 +30,15 @@ func SendClientHello(ch *utls.ClientHelloSpec, ipv4 string) (*utls.PubServerHell
 		return serverHello, nil
 	}
 
+	// the deadline expired without a ServerHello, which is different from the server actively aborting the handshake
+	if netErr, ok := errors.AsType[net.Error](handshakeErr); ok && netErr.Timeout() {
+		return nil, &model.HandshakeTimeoutError{IPv4: ipv4, Err: handshakeErr}
+	}
+
 	return nil, handshakeErr
 }
 
+// buildConnection opens a TCP connection to the host on port 443 and wraps it in a utls client connection.
 func buildConnection(ipv4 string) (*utls.UConn, error) {
 	conn, err := net.DialTimeout("tcp", net.JoinHostPort(ipv4, "443"), dialTimeout)
 	if err != nil {
