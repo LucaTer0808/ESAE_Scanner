@@ -16,7 +16,7 @@ Only the values that are varied during the analysis are parameters: the server n
 - **Compression and point formats (`0`)**: `0` is the only value that is valid for all versions from TLS 1.0 to TLS 1.3.
 - **Signature algorithms (all named IANA values plus the TLS 1.2 pairs for DSA and SHA-224)**: They are not part of the analysis, but a narrow list would stop a server from selecting cipher suites that need a missing scheme. The list is therefore as broad as possible and identical for every request.
 
-Empty cipher suites, an empty server name and an unknown TLS version are rejected, because such a request would be an error of the scanner and not a meaningful test of the server.
+The builder does not validate empty cipher-suite or server-name values, or unknown TLS versions. Callers are responsible for supplying values appropriate to the probe.
 
 ## Why TLS 1.3 offers all versions
 

@@ -12,7 +12,7 @@ import (
 
 // AnalyseSupportedCipherSuites returns the cipher suites the host supports for the given TLS version and whether the
 // server follows its own or the client's preference.
-func AnalyseSupportedCipherSuites(host model.Host, tlsVersion uint16) ([]uint16, model.CipherSuitePreference, error) {
+func AnalyseSupportedCipherSuites(host model.Host, tlsVersion uint16) ([]uint16, model.Preference, error) {
 	supportedCipherSuites := make([]uint16, 0, len(model.AllCipherSuites))
 	preference := model.Indeterminable
 
