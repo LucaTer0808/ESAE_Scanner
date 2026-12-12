@@ -5,11 +5,23 @@ import (
 	"log"
 
 	"github.com/LucaTer0808/ESAE_Scanner/builder"
+	"github.com/LucaTer0808/ESAE_Scanner/connection"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
-	"github.com/LucaTer0808/ESAE_Scanner/scanner"
+	utls "github.com/refraction-networking/utls"
 )
 
-func SupportsTLSVersion(host model.Host, tlsVersion uint16) model.TlsResult {
+func SupportedTLSVersions(host model.Host) map[uint16]model.TlsResult {
+	result := make(map[uint16]model.TlsResult, 4)
+
+	result[utls.VersionTLS13] = supportsTLSVersion(host, utls.VersionTLS13)
+	result[utls.VersionTLS12] = supportsTLSVersion(host, utls.VersionTLS12)
+	result[utls.VersionTLS11] = supportsTLSVersion(host, utls.VersionTLS11)
+	result[utls.VersionTLS10] = supportsTLSVersion(host, utls.VersionTLS10)
+
+	return result
+}
+
+func supportsTLSVersion(host model.Host, tlsVersion uint16) model.TlsResult {
 	if _, ok := model.ValidTLSVersions[tlsVersion]; !ok {
 		log.Fatalf("Invalid TLS version  passed: %d. This is a programming error!", tlsVersion)
 	}
@@ -17,12 +29,12 @@ func SupportsTLSVersion(host model.Host, tlsVersion uint16) model.TlsResult {
 	clientHello := builder.BuildClientHello(
 		host.Domain,
 		tlsVersion,
-		scanner.AllCipherSuites,
-		scanner.AllGroups,
+		model.AllCipherSuites,
+		model.AllGroups,
 		false,
 	)
 
-	serverHello, err := scanner.SendClientHello(clientHello, host.IPv4)
+	serverHello, err := connection.SendClientHello(clientHello, host.IPv4)
 
 	if _, ok := errors.AsType[*model.HostUnreachableError](err); ok {
 		return model.TlsUnreachable
