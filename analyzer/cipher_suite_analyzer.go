@@ -8,23 +8,22 @@ import (
 	"github.com/LucaTer0808/ESAE_Scanner/connection"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 	"github.com/LucaTer0808/ESAE_Scanner/utils"
-	utls "github.com/refraction-networking/utls"
 )
 
-// AnalyseSupportedCipherSuites returns the cipher suites the host supports for the given TLS version and whether the
+// AnalyzeSupportedCipherSuites returns the cipher suites the host supports for the given TLS version and whether the
 // server follows its own or the client's preference.
-func AnalyseSupportedCipherSuites(host model.Host, tlsVersion uint16) ([]uint16, model.Preference, error) {
-	cipherSuites := cipherSuitesForTLSVersion(tlsVersion)
+func AnalyzeSupportedCipherSuites(host model.Host, tlsVersion uint16) ([]uint16, model.Preference, error) {
+	cipherSuites := model.CipherSuitesForTLSVersion(tlsVersion)
 	supportedCipherSuites := make([]uint16, 0, len(cipherSuites))
 	preference := model.Indeterminable
 
-	cipherSuite1, err := analyseSelectedCipherSuite(host, tlsVersion, utils.Difference(cipherSuites, supportedCipherSuites))
+	cipherSuite1, err := analyzeSelectedCipherSuite(host, tlsVersion, utils.Difference(cipherSuites, supportedCipherSuites))
 	if err != nil || cipherSuite1 == nil {
 		return supportedCipherSuites, preference, err
 	}
 	supportedCipherSuites = append(supportedCipherSuites, *cipherSuite1)
 
-	cipherSuite2, err := analyseSelectedCipherSuite(host, tlsVersion, utils.Difference(cipherSuites, supportedCipherSuites))
+	cipherSuite2, err := analyzeSelectedCipherSuite(host, tlsVersion, utils.Difference(cipherSuites, supportedCipherSuites))
 	if err != nil || cipherSuite2 == nil {
 		return supportedCipherSuites, preference, err
 	}
@@ -32,7 +31,7 @@ func AnalyseSupportedCipherSuites(host model.Host, tlsVersion uint16) ([]uint16,
 
 	cipherSuitesInvertedOrder := []uint16{*cipherSuite2, *cipherSuite1}
 
-	preferredCipherSuite, err := analyseSelectedCipherSuite(host, tlsVersion, cipherSuitesInvertedOrder)
+	preferredCipherSuite, err := analyzeSelectedCipherSuite(host, tlsVersion, cipherSuitesInvertedOrder)
 	if err != nil || preferredCipherSuite == nil {
 		return supportedCipherSuites, preference, err
 	}
@@ -44,7 +43,7 @@ func AnalyseSupportedCipherSuites(host model.Host, tlsVersion uint16) ([]uint16,
 	}
 
 	for {
-		cipherSuite, err := analyseSelectedCipherSuite(host, tlsVersion, utils.Difference(cipherSuites, supportedCipherSuites))
+		cipherSuite, err := analyzeSelectedCipherSuite(host, tlsVersion, utils.Difference(cipherSuites, supportedCipherSuites))
 		if err != nil {
 			return supportedCipherSuites, preference, err
 		}
@@ -57,17 +56,9 @@ func AnalyseSupportedCipherSuites(host model.Host, tlsVersion uint16) ([]uint16,
 	return supportedCipherSuites, preference, nil
 }
 
-// cipherSuitesForTLSVersion returns the suites used to probe the given TLS version.
-func cipherSuitesForTLSVersion(tlsVersion uint16) []uint16 {
-	if tlsVersion == utls.VersionTLS13 {
-		return model.AllTLS13CipherSuites
-	}
-	return model.AllTLS12OrLowerCipherSuites
-}
-
-// analyseSelectedCipherSuite offers the given cipher suites for the given TLS version and returns the one the server
+// analyzeSelectedCipherSuite offers the given cipher suites for the given TLS version and returns the one the server
 // selects, or nil if it selects none.
-func analyseSelectedCipherSuite(host model.Host, tlsVersion uint16, cipherSuites []uint16) (*uint16, error) {
+func analyzeSelectedCipherSuite(host model.Host, tlsVersion uint16, cipherSuites []uint16) (*uint16, error) {
 	clientHello := builder.BuildClientHello(
 		host.Domain,
 		tlsVersion,

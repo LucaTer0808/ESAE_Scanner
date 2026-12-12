@@ -271,6 +271,15 @@ def generate_go(entries, group_entries, signature_scheme_entries):
         "// AllGroups contains the supported-group values, sorted in ascending order.",
         "var AllGroups = slices.Sorted(maps.Values(AllIANASupportedGroups))",
         "",
+        "// CipherSuitesForTLSVersion returns the cipher suites to offer in a ClientHello for the given TLS version.",
+        "// TLS 1.3 gets all suites, so that a server without TLS 1.3 can still answer with a lower version.",
+        "func CipherSuitesForTLSVersion(tlsVersion uint16) []uint16 {",
+        "\tif tlsVersion == utls.VersionTLS13 {",
+        "\t\treturn AllCipherSuites",
+        "\t}",
+        "\treturn AllTLS12OrLowerCipherSuites",
+        "}",
+        "",
     ])
     return "\n".join(lines)
 
