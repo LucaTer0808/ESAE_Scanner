@@ -14,6 +14,7 @@ import (
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 )
 
+// LoadHosts streams valid, non-blocked ip/domain rows from the CSV file into inputChan and closes it when done.
 func LoadHosts(inputPath string, blocklist *model.Blocklist, inputChan chan<- model.Host) {
 	defer close(inputChan) // the sender has to close the channel to signal no further information will come
 
@@ -79,6 +80,7 @@ func LoadHosts(inputPath string, blocklist *model.Blocklist, inputChan chan<- mo
 	}
 }
 
+// LoadBlockList reads IPv4 addresses and prefixes from the file, ignoring comments (#) and invalid lines.
 func LoadBlockList(path string) (model.Blocklist, error) {
 	block, err := os.Open(path)
 	if err != nil {
@@ -117,6 +119,7 @@ func LoadBlockList(path string) (model.Blocklist, error) {
 	return blocklist, nil
 }
 
+// isValidDomain reports whether domain contains a dot.
 func isValidDomain(domain string) bool {
 	return strings.Contains(domain, ".")
 }

@@ -3,12 +3,15 @@ package main
 import (
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/LucaTer0808/ESAE_Scanner/cmd"
+	"github.com/LucaTer0808/ESAE_Scanner/limiter"
 	"github.com/LucaTer0808/ESAE_Scanner/loader"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 )
 
+// main parses the CLI flags, enables rate limiting, loads the blocklist and starts the host loader.
 func main() {
 	cfg, err := cmd.ProcessCliArgs()
 
@@ -25,6 +28,14 @@ func main() {
 		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+
+	limiter.EnableRateLimiting(cfg)
+
+	// To signal the cleanup goroutine when to stop cleaning up!
+	done := make(chan struct{})
+	defer close(done)
+
+	go limiter.Cleanup(done, time.Duration(cfg.CleanupInterval)*time.Second)
 
 	go loader.LoadHosts(cfg.FilePath, &blocklist, inputChan)
 
