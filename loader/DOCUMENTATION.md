@@ -78,7 +78,7 @@ The file is not loaded into memory as a whole. Instead, it is read row by row th
 
 At the end of processing, `LoadHosts` logs a summary with the number of hosts sent, invalid rows, and blocked addresses. Invalid rows include malformed CSV rows, invalid IPv4 addresses, and invalid domains. The summary is logged after normal completion or an irreversible read error, but not when the input file cannot be opened.
 
-Sending into the input channel blocks once the channel has reached its capacity. When a consumer is connected, reading pauses until it takes a host from the channel. Currently `main.go` does not start scanner workers, so the loader blocks once the buffer fills.
+Sending into the input channel blocks once the channel has reached its capacity. Reading pauses until the scanner workers take hosts from the channel.
 
 ### Error Handling
 

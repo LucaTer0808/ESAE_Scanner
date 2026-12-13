@@ -3,15 +3,17 @@ package main
 import (
 	"fmt"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/LucaTer0808/ESAE_Scanner/cmd"
 	"github.com/LucaTer0808/ESAE_Scanner/limiter"
 	"github.com/LucaTer0808/ESAE_Scanner/loader"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
+	"github.com/LucaTer0808/ESAE_Scanner/scanner"
 )
 
-// main parses the CLI flags, enables rate limiting, loads the blocklist and starts the host loader.
+// main parses the CLI flags, enables rate limiting, loads the blocklist, starts the host loader and scanner workers, and waits until they finish.
 func main() {
 	cfg, err := cmd.ProcessCliArgs()
 
@@ -39,5 +41,24 @@ func main() {
 
 	go loader.LoadHosts(cfg.FilePath, &blocklist, inputChan)
 
-	_, _ = inputChan, outputChan // temporarily mark the channels as used until the worker pipeline is wired up
+	wg := startWorkers(cfg, inputChan, outputChan)
+
+	go waitAndCloseOutputChannel(wg, outputChan)
+}
+
+// waitAndCloseOutputChannel blocks until all scanner workers are done and then closes outputChan.
+func waitAndCloseOutputChannel(wg *sync.WaitGroup, outputChan chan<- model.Analysis) {
+	wg.Wait()
+	close(outputChan)
+}
+
+// startWorkers starts cfg.Workers scanner goroutines that read from inputChan and write to outputChan. The returned WaitGroup is done once all of them have returned.
+func startWorkers(cfg model.Configuration, inputChan <-chan model.Host, outputChan chan<- model.Analysis) *sync.WaitGroup {
+	wg := &sync.WaitGroup{}
+	for i := uint64(0); i < cfg.Workers; i++ {
+		wg.Add(1)
+		go scanner.ScanTarget(inputChan, outputChan, wg)
+	}
+
+	return wg
 }
