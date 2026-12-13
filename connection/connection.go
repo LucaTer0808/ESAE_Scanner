@@ -5,6 +5,7 @@ import (
 	"net"
 	"time"
 
+	"github.com/LucaTer0808/ESAE_Scanner/metrics"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 	utls "github.com/refraction-networking/utls"
 )
@@ -15,14 +16,16 @@ const (
 )
 
 // SendClientHello sends the given ClientHello to the host on port 443 and returns the ServerHello it answers with.
-func SendClientHello(ch *utls.ClientHelloSpec, ipv4 string) (*utls.PubServerHelloMsg, error) {
-	conn, err := buildConnection(ipv4)
+func SendClientHello(ch *utls.ClientHelloSpec, host model.Host) (*utls.PubServerHelloMsg, error) {
+	conn, err := buildConnection(host.IPv4)
 	if err != nil {
 		return nil, err
 	}
 	defer conn.Close()
 
 	_ = conn.ApplyPreset(ch)
+
+	metrics.RecordClientHello(host)
 
 	handshakeErr := conn.Handshake()
 
@@ -32,7 +35,7 @@ func SendClientHello(ch *utls.ClientHelloSpec, ipv4 string) (*utls.PubServerHell
 
 	// the deadline expired without a ServerHello, which is different from the server actively aborting the handshake
 	if netErr, ok := errors.AsType[net.Error](handshakeErr); ok && netErr.Timeout() {
-		return nil, &model.HandshakeTimeoutError{IPv4: ipv4, Err: handshakeErr}
+		return nil, &model.HandshakeTimeoutError{IPv4: host.IPv4, Err: handshakeErr}
 	}
 
 	return nil, handshakeErr
