@@ -9,8 +9,8 @@ type Analysis struct {
 	CipherSuitePref           Preference
 	SupportedGroupsPrefNoKS   Preference
 	SupportedGroupsPrefWithKS Preference
-	CipherErrorBehaviour      ErrorBehaviour
-	GroupErrorBehaviour       ErrorBehaviour
-	VersionErrorBehaviour     ErrorBehaviour
+	CipherErrorBehavior       ErrorBehavior
+	GroupErrorBehavior        ErrorBehavior
+	VersionErrorBehavior      ErrorBehavior
 	SCSVWorks                 bool
 }

@@ -45,6 +45,9 @@ func WriteToCSV(ana <-chan model.Analysis, outputPath string) error {
 		finalOut = append(finalOut, analysis.CipherSuitePref.String())
 		finalOut = append(finalOut, analysis.SupportedGroupsPrefWithKS.String())
 		finalOut = append(finalOut, analysis.SupportedGroupsPrefNoKS.String())
+		finalOut = append(finalOut, analysis.CipherErrorBehaviour.String())
+		finalOut = append(finalOut, analysis.GroupErrorBehaviour.String())
+		finalOut = append(finalOut, analysis.VersionErrorBehaviour.String())
 		finalOut = append(finalOut, strconv.FormatBool(analysis.SCSVWorks))
 
 		if err := writer.Write(finalOut); err != nil {
