@@ -1,7 +1,7 @@
 # Scanner
 
-`ScanTarget` reads hosts from its input channel, calls `SupportedTLSVersions`, and runs the cipher-suite analysis only for versions marked `TlsSuccess`. It then runs the TLS 1.3 group analysis twice per host: once without key shares and once with them.
+`ScanTarget` reads hosts from its input channel and calls `SupportedTLSVersions`. It analyzes cipher suites only for versions marked `TlsSuccess`, and runs group analysis without key shares only when TLS 1.3 succeeds.
 
-The current integration is incomplete: group analysis is not gated on TLS 1.3 success; the version-analysis error and all locally collected cipher-suite/group results are discarded; and the scanner sends an empty `model.Analysis` for each host. `main.go` currently creates input and output channels but does not start scanner workers or consume results.
+It then probes error behavior for the highest version marked `TlsAbort` or `TlsDowngrade`, for cipher suites at the first eligible successful version in descending order, and for groups under TLS 1.3. The latter two probes are skipped if their enumeration is incomplete or leaves no candidates; a skipped probe yields `NoError`. Probe results are not stored; the scanner sends an empty `model.Analysis` for each host. `main.go` creates channels but does not start scanner workers or consume results.
 
 Large ClientHellos may be reset by a peer or intermediary. The version probes leave the `key_share` extension empty to keep those ClientHellos smaller.

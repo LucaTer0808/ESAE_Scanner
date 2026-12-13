@@ -11,19 +11,19 @@ import (
 	utls "github.com/refraction-networking/utls"
 )
 
-// AnalyseSupportedGroups returns the supported TLS 1.3 groups and the server's preference.
+// AnalyzeSupportedGroups returns the supported TLS 1.3 groups and the server's preference.
 // It probes with or without key shares according to sendKeyShareGroups.
-func AnalyseSupportedGroups(host model.Host, sendKeyShareGroups bool) ([]utls.CurveID, model.Preference, error) {
+func AnalyzeSupportedGroups(host model.Host, sendKeyShareGroups bool) ([]utls.CurveID, model.Preference, error) {
 	supportedGroups := make([]utls.CurveID, 0, len(model.AllGroups))
 	preference := model.Indeterminable
 
-	group1, err := analyseSelectedGroup(host, sendKeyShareGroups, model.AllGroups)
+	group1, err := analyzeSelectedGroup(host, sendKeyShareGroups, model.AllGroups)
 	if err != nil || group1 == nil {
 		return supportedGroups, preference, err
 	}
 	supportedGroups = append(supportedGroups, *group1)
 
-	group2, err := analyseSelectedGroup(host, sendKeyShareGroups, utils.Difference(model.AllGroups, supportedGroups))
+	group2, err := analyzeSelectedGroup(host, sendKeyShareGroups, utils.Difference(model.AllGroups, supportedGroups))
 	if err != nil || group2 == nil {
 		return supportedGroups, preference, err
 	}
@@ -31,7 +31,7 @@ func AnalyseSupportedGroups(host model.Host, sendKeyShareGroups bool) ([]utls.Cu
 
 	groupsInvertedOrder := []utls.CurveID{*group2, *group1}
 
-	preferredGroup, err := analyseSelectedGroup(host, sendKeyShareGroups, groupsInvertedOrder)
+	preferredGroup, err := analyzeSelectedGroup(host, sendKeyShareGroups, groupsInvertedOrder)
 	if err != nil || preferredGroup == nil {
 		return supportedGroups, preference, err
 	}
@@ -43,7 +43,7 @@ func AnalyseSupportedGroups(host model.Host, sendKeyShareGroups bool) ([]utls.Cu
 	}
 
 	for {
-		group, err := analyseSelectedGroup(host, sendKeyShareGroups, utils.Difference(model.AllGroups, supportedGroups))
+		group, err := analyzeSelectedGroup(host, sendKeyShareGroups, utils.Difference(model.AllGroups, supportedGroups))
 		if err != nil {
 			return supportedGroups, preference, err
 		}
@@ -57,12 +57,12 @@ func AnalyseSupportedGroups(host model.Host, sendKeyShareGroups bool) ([]utls.Cu
 
 }
 
-// analyseSelectedGroup returns the offered group selected by the server, if any.
-func analyseSelectedGroup(host model.Host, sendKeyShareGroups bool, groups []utls.CurveID) (*utls.CurveID, error) {
+// analyzeSelectedGroup returns the offered group selected by the server, if any.
+func analyzeSelectedGroup(host model.Host, sendKeyShareGroups bool, groups []utls.CurveID) (*utls.CurveID, error) {
 	clientHello := builder.BuildClientHello(
 		host.Domain,
 		utls.VersionTLS13,
-		model.AllTLS13CipherSuites,
+		model.CipherSuitesForTLSVersion(utls.VersionTLS13),
 		groups,
 		sendKeyShareGroups,
 	)

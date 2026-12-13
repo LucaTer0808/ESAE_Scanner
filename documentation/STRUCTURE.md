@@ -12,7 +12,7 @@ This document describes the current code structure. The component diagram is in 
 
 ## `scanner`
 
-`ScanTarget` reads hosts, probes TLS versions, enumerates cipher suites for successful versions, and runs group analysis both with and without key shares. It currently discards the probe results and sends an empty `model.Analysis`; `main.go` does not start it.
+`ScanTarget` probes TLS versions, enumerates cipher suites for successful versions, and runs group analysis without key shares only when TLS 1.3 succeeds. Error-behavior probes cover the highest version marked `TlsAbort` or `TlsDowngrade`, the first eligible successful version for cipher suites (highest first), and TLS 1.3 groups. Probe results are discarded and an empty `model.Analysis` is sent. `main.go` does not start scanner workers.
 
 ## `analyzer`, `builder`, and `connection`
 
