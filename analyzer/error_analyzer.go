@@ -35,7 +35,7 @@ func AnalyzeUnsupportedTLSVersion(host model.Host, tlsVersion uint16) model.Erro
 
 	preventDowngrade(clientHello, tlsVersion)
 
-	return analyze(clientHello, host.IPv4)
+	return analyze(clientHello, host)
 }
 
 // AnalyzeUnsupportedCipherSuite probes how the host reacts to the given cipher suites.
@@ -49,7 +49,7 @@ func AnalyzeUnsupportedCipherSuite(host model.Host, tlsVersion uint16, cipherSui
 
 	preventDowngrade(clientHello, tlsVersion)
 
-	return analyze(clientHello, host.IPv4)
+	return analyze(clientHello, host)
 }
 
 // AnalyzeUnsupportedGroup probes how the host reacts to the given groups in a TLS 1.3 ClientHello.
@@ -64,7 +64,7 @@ func AnalyzeUnsupportedGroup(host model.Host, groups []utls.CurveID) model.Error
 	// All cipher suites are offered, so a fallback to a lower version must be ruled out here
 	preventDowngrade(clientHello, utls.VersionTLS13)
 
-	return analyze(clientHello, host.IPv4)
+	return analyze(clientHello, host)
 }
 
 // isTCPError reports whether err matches a listed TCP error.
@@ -75,8 +75,8 @@ func isTCPError(err error) bool {
 }
 
 // analyze sends the ClientHello and classifies the server's response.
-func analyze(clientHello *utls.ClientHelloSpec, ipv4 string) model.ErrorBehavior {
-	serverHello, err := connection.SendClientHello(clientHello, ipv4)
+func analyze(clientHello *utls.ClientHelloSpec, host model.Host) model.ErrorBehavior {
+	serverHello, err := connection.SendClientHello(clientHello, host)
 
 	if err == nil || serverHello != nil {
 		return model.IgnoreErrorBehavior

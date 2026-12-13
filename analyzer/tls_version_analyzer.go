@@ -41,7 +41,7 @@ func supportsTLSVersion(host model.Host, tlsVersion uint16) model.TlsResult {
 		false,
 	)
 
-	serverHello, err := connection.SendClientHello(clientHello, host.IPv4)
+	serverHello, err := connection.SendClientHello(clientHello, host)
 
 	if _, ok := errors.AsType[*model.HostUnreachableError](err); ok {
 		return model.TlsError
