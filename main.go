@@ -43,10 +43,13 @@ func main() {
 
 	wg := startWorkers(cfg, inputChan, outputChan)
 
-	go func() {
-		wg.Wait()
-		close(outputChan)
-	}()
+	go waitAndCloseOutputChannel(wg, outputChan)
+}
+
+// waitAndCloseOutputChannel blocks until all scanner workers are done and then closes outputChan.
+func waitAndCloseOutputChannel(wg *sync.WaitGroup, outputChan chan<- model.Analysis) {
+	wg.Wait()
+	close(outputChan)
 }
 
 // startWorkers starts cfg.Workers scanner goroutines that read from inputChan and write to outputChan. The returned WaitGroup is done once all of them have returned.
