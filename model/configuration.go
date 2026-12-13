@@ -1,8 +1,11 @@
 package model
 
 type Configuration struct {
-	Workers       int
-	FilePath      string
-	OutputPath    string
-	BlocklistPath string
+	Workers         uint64
+	FilePath        string
+	OutputPath      string
+	BlocklistPath   string
+	GlobalRateLimit uint64
+	IPRateLimit     uint64
+	CleanupInterval int
 }

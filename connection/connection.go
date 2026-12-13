@@ -1,10 +1,12 @@
 package connection
 
 import (
+	"context"
 	"errors"
 	"net"
 	"time"
 
+	"github.com/LucaTer0808/ESAE_Scanner/limiter"
 	"github.com/LucaTer0808/ESAE_Scanner/metrics"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 	utls "github.com/refraction-networking/utls"
@@ -17,6 +19,8 @@ const (
 
 // SendClientHello sends the given ClientHello to the host on port 443 and returns the ServerHello it answers with.
 func SendClientHello(ch *utls.ClientHelloSpec, host model.Host) (*utls.PubServerHelloMsg, error) {
+	limiter.Wait(context.Background(), host.IPv4)
+
 	conn, err := buildConnection(host.IPv4)
 	if err != nil {
 		return nil, err

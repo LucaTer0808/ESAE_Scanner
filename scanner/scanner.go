@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/LucaTer0808/ESAE_Scanner/analyzer"
+	"github.com/LucaTer0808/ESAE_Scanner/limiter"
 	"github.com/LucaTer0808/ESAE_Scanner/metrics"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 	"github.com/LucaTer0808/ESAE_Scanner/utils"
@@ -24,7 +25,11 @@ func ScanTarget(hosts <-chan model.Host, ana chan<- model.Analysis, wg *sync.Wai
 	defer wg.Done()
 
 	for host := range hosts {
+		limiter.Register(host)
+
 		ana <- analyzeHostTLSSetup(host)
+
+		limiter.Unregister(host)
 	}
 }
 
