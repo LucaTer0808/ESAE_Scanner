@@ -15,14 +15,33 @@ import (
 func ProcessCliArgs() (model.Configuration, error) {
 	var cfg model.Configuration
 
-	flag.IntVar(&cfg.Workers, "workers", 20, "Number of workers to use.")
-	flag.StringVar(&cfg.FilePath, "file", "./input.csv", "Path to file to process")
-	flag.StringVar(&cfg.OutputPath, "output", "./output.csv", "Path to file to write CSV output")
-	flag.StringVar(&cfg.BlocklistPath, "blocklist", "./blocklist.csv", "Path to file to read blocklist")
+	flag.Uint64Var(&cfg.Workers, "workers", 20, "Number of workers to use.")
+	flag.StringVar(&cfg.FilePath, "file", "", "Path to file to process (required)")
+	flag.StringVar(&cfg.OutputPath, "output", "", "Path to file to write CSV output (required)")
+	flag.StringVar(&cfg.BlocklistPath, "blocklist", "", "Path to file to read blocklist (required)")
+	flag.Uint64Var(&cfg.GlobalRateLimit, "global-rate-limit", 100, "Number of ClientHello Requests per second globally")
+	flag.Uint64Var(&cfg.IPRateLimit, "ip-rate-limit", 2, "Number of ClientHello Requests per second per IP address")
+	flag.IntVar(&cfg.CleanupInterval, "cleanup-interval", 60, "Seconds the cleanup worker sleeps between two runs")
 	flag.Parse()
+
+	if cfg.FilePath == "" || cfg.BlocklistPath == "" || cfg.OutputPath == "" {
+		return model.Configuration{}, fmt.Errorf("flags -file, -blocklist and -output are required")
+	}
 
 	if cfg.Workers <= 0 {
 		return model.Configuration{}, fmt.Errorf("number of workers must be greater than zero. Received %d", cfg.Workers)
+	}
+
+	if cfg.GlobalRateLimit <= 0 {
+		return model.Configuration{}, fmt.Errorf("global rate limit must be greater than zero. Received %d", cfg.GlobalRateLimit)
+	}
+
+	if cfg.IPRateLimit <= 0 {
+		return model.Configuration{}, fmt.Errorf("ip rate limit must be greater than zero. Received %d", cfg.IPRateLimit)
+	}
+
+	if cfg.CleanupInterval <= 0 {
+		return model.Configuration{}, fmt.Errorf("cleanup interval must be greater than zero. Received %d", cfg.CleanupInterval)
 	}
 
 	if !isValidInPath(cfg.FilePath) {

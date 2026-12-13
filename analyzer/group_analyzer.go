@@ -67,7 +67,7 @@ func analyzeSelectedGroup(host model.Host, sendKeyShareGroups bool, groups []utl
 		sendKeyShareGroups,
 	)
 
-	serverHello, err := connection.SendClientHello(clientHello, host.IPv4)
+	serverHello, err := connection.SendClientHello(clientHello, host)
 
 	if _, ok := errors.AsType[*model.HandshakeTimeoutError](err); ok {
 		return nil, err

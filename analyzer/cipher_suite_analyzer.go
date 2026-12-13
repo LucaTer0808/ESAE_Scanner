@@ -67,7 +67,7 @@ func analyzeSelectedCipherSuite(host model.Host, tlsVersion uint16, cipherSuites
 		false,
 	)
 
-	serverHello, err := connection.SendClientHello(clientHello, host.IPv4)
+	serverHello, err := connection.SendClientHello(clientHello, host)
 
 	if _, ok := errors.AsType[*model.HandshakeTimeoutError](err); ok {
 		return nil, err

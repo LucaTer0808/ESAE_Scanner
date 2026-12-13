@@ -5,6 +5,8 @@ import (
 	"sync"
 
 	"github.com/LucaTer0808/ESAE_Scanner/analyzer"
+	"github.com/LucaTer0808/ESAE_Scanner/limiter"
+	"github.com/LucaTer0808/ESAE_Scanner/metrics"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 	"github.com/LucaTer0808/ESAE_Scanner/utils"
 	utls "github.com/refraction-networking/utls"
@@ -23,7 +25,11 @@ func ScanTarget(hosts <-chan model.Host, ana chan<- model.Analysis, wg *sync.Wai
 	defer wg.Done()
 
 	for host := range hosts {
+		limiter.Register(host)
+
 		ana <- analyzeHostTLSSetup(host)
+
+		limiter.Unregister(host)
 	}
 }
 
@@ -40,9 +46,10 @@ func analyzeHostTLSSetup(host model.Host) model.Analysis {
 	tlsErrorBehavior := analyzeUnsupportedTLSVersionBehavior(host, supportedTLSVersions)
 	csErrorBehavior := analyzeUnsupportedCipherSuiteBehavior(host, supportedTLSVersions, supportedCipherSuites)
 	groupErrorBehavior := analyzeUnsupportedGroupBehavior(host, supportedGroups, supportedTLSVersions)
+	clientHellos := metrics.TakeClientHelloCount(host)
 
 	// The results are not stored yet, because model.Analysis has no fields
-	_, _, _ = tlsErrorBehavior, csErrorBehavior, groupErrorBehavior
+	_, _, _, _ = tlsErrorBehavior, csErrorBehavior, groupErrorBehavior, clientHellos
 
 	return model.Analysis{}
 }
