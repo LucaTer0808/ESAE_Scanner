@@ -7,4 +7,4 @@
 
 `EnableRateLimiting(cfg)` sets up the limiter once; later calls are ignored. Workers call `Register(host)` before scanning and `Unregister(host)` afterwards. `Wait(ctx, ip)` blocks until both the per-IP and global limits allow a request. `connection.SendClientHello` calls it before every dial.
 
-`Cleanup(done, interval)` runs in its own goroutine and removes per-IP entries with no registered workers and a full token bucket every `-cleanup-interval` seconds. It stops when `done` is closed.
+`Cleanup(done, cfg, wg)` runs in its own goroutine, calls `wg.Done()` when it exits, and stops when `done` is closed. Every `-cleanup-interval` seconds it removes per-IP entries with no registered workers and a full token bucket.
