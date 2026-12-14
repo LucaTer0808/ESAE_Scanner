@@ -30,6 +30,9 @@ func ProcessCliArgs() (*model.Configuration, error) {
 	if cfg.FilePath == "" || cfg.BlocklistPath == "" || cfg.OutputPath == "" {
 		return nil, fmt.Errorf("flags -file, -blocklist and -output are required")
 	}
+	if err := validateDistinctPaths(cfg.FilePath, cfg.BlocklistPath, cfg.OutputPath); err != nil {
+		return nil, err
+	}
 
 	if cfg.Workers <= 0 {
 		return nil, fmt.Errorf("number of workers must be greater than zero. Received %d", cfg.Workers)
@@ -68,30 +71,46 @@ func ProcessCliArgs() (*model.Configuration, error) {
 	}
 
 	if !isValidOutPath(cfg.OutputPath) {
-		return nil, fmt.Errorf("invalid output path: %s. Please provide a .csv file that does not yet exist", cfg.OutputPath)
+		return nil, fmt.Errorf("invalid output path: %s. Please provide a .csv path; existing outputs must be regular files", cfg.OutputPath)
 	}
 
 	return &cfg, nil
 }
 
-// isValidInPath reports whether path exists and has a .csv extension.
+// isValidInPath reports whether path is an existing regular .csv file.
 func isValidInPath(path string) bool {
 	base := filepath.Base(path)
 	lower := strings.ToLower(base)
-	_, err := os.Stat(path)
+	info, err := os.Stat(path)
 
 	return strings.HasSuffix(lower, ".csv") &&
 		len(lower) > len(".csv") &&
-		err == nil
+		err == nil &&
+		info.Mode().IsRegular()
 }
 
-// isValidOutPath reports whether path names a CSV file that does not exist.
+// isValidOutPath reports whether path names a CSV file that can be created or overwritten.
 func isValidOutPath(path string) bool {
 	base := filepath.Base(path)
 	lower := strings.ToLower(base)
-	_, err := os.Stat(path)
+	info, err := os.Stat(path)
 
 	return strings.HasSuffix(lower, ".csv") &&
 		len(lower) > len(".csv") &&
-		errors.Is(err, os.ErrNotExist)
+		(errors.Is(err, os.ErrNotExist) || err == nil && info.Mode().IsRegular())
+}
+
+func validateDistinctPaths(paths ...string) error {
+	seen := make(map[string]struct{}, len(paths))
+	for _, path := range paths {
+		absolutePath, err := filepath.Abs(path)
+		if err != nil {
+			return fmt.Errorf("cannot resolve path %q: %w", path, err)
+		}
+		if _, ok := seen[absolutePath]; ok {
+			return fmt.Errorf("input, blocklist and output paths must be different")
+		}
+		seen[absolutePath] = struct{}{}
+	}
+	return nil
 }

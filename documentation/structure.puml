@@ -3,33 +3,44 @@ left to right direction
 component "main.go" as Main
 component "cmd.ProcessCliArgs" as Cmd
 component "Input CSV" as InputCsv
-component "Blocklist" as Blocklist
+component "Blocklist file" as BlocklistFile
 component "loader.LoadHosts / LoadBlockList" as Loader
+component "model.Blocklist" as Blocklist
 queue "host channel\n(buffered)" as HostChannel
-component "scanner.ScanTarget\n(not started by main)" as Scanner
+component "scanner.ScanTarget\nworkers" as Scanner
 component "analyzer" as Analyzer
 component "builder.BuildClientHello" as Builder
 component "connection.SendClientHello" as Connection
 component "Target server\nTCP port 443" as Target
-queue "analysis channel\n(buffered, unused by main)" as AnalysisChannel
-component "model.Analysis\n(currently empty)" as Analysis
+queue "analysis channel\n(buffered)" as AnalysisChannel
+component "model.Analysis\n(populated per host)" as Analysis
+component "writer.WriteHeaders / WriteToCSV" as Writer
+file "Output CSV" as OutputCsv
+component "limiter + Cleanup" as Limiter
 
 Main --> Cmd : parse CLI arguments
-Main --> Loader : load blocklist; start host loader
+Main --> Loader : load blocklist; start loader
 InputCsv --> Loader : stream CSV rows
+BlocklistFile --> Loader : read entries
+Loader --> Blocklist : build blocklist
 Blocklist --> Loader : filter hosts
 Loader --> HostChannel : send IPv4/domain pair
-HostChannel --> Scanner : receives hosts\n(independent of main today)
+HostChannel --> Scanner : hosts
 Scanner --> Analyzer : invoke probes
 Analyzer --> Builder : construct ClientHello
 Builder --> Analyzer : ClientHello specification
 Analyzer --> Connection : send probe
 Connection --> Target : TCP/TLS ClientHello
 Target --> Connection : initial server response
-Connection --> Analyzer : first ServerHello
-Scanner --> Analysis : sends empty value per host
+Scanner --> Analysis : populate results
 Analysis --> AnalysisChannel
+AnalysisChannel --> Writer : consume rows
+Writer --> OutputCsv : write CSV
+Main --> OutputCsv : open/truncate; write headers
+Scanner --> Limiter : register / unregister host
+Connection --> Limiter : rate-limit before dial
+Main --> Limiter : start cleanup; signal stop; wait
 
-note bottom of Main : Input and output channels are created,\nbut scanner and result consumers are not wired.
+note bottom of Main : Wait for workers, then close output channel;\nwait for cleanup and writer before returning.
 note bottom of Analyzer : Analyzers inspect the initial ServerHello;\nthere is no separate parser stage.
 @enduml

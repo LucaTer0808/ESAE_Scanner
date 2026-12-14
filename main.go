@@ -30,14 +30,6 @@ func main() {
 	}
 	defer inFile.Close()
 
-	// Open file with write permissions
-	outFile, err := os.OpenFile(cfg.OutputPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o666)
-	if err != nil {
-		_, _ = fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	defer outFile.Close()
-
 	inputChan := make(chan model.Host, cfg.Workers*4)      // choice just from the top of our heads, we just want to keep every worker busy
 	outputChan := make(chan model.Analysis, cfg.Workers*4) // see above
 	blocklist, err := loader.LoadBlockList(cfg.BlocklistPath)
@@ -45,6 +37,14 @@ func main() {
 		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+
+	// Open file with write permissions after validating the blocklist to avoid truncating output on blocklist errors.
+	outFile, err := os.OpenFile(cfg.OutputPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o666)
+	if err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	defer outFile.Close()
 
 	err = writer.WriteHeaders(outFile)
 	if err != nil {
