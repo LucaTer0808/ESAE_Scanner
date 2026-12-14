@@ -15,6 +15,6 @@
 | `-handshake-timeout` | 10 | Seconds to wait for a ServerHello (must be > 0) |
 | `-max-retries` | 3 | Maximum attempts per request, including the first attempt (must be > 0) |
 
-The input and blocklist paths must point to existing regular `.csv` files. The blocklist contents are plain text, with one IPv4 address or CIDR prefix per line; `#` starts a comment. The output path must use the `.csv` extension; an existing regular file is overwritten.
+The input path must point to an existing regular `.csv` file; the blocklist path must point to an existing regular `.txt` file. The blocklist contents are plain text, with one IPv4 address or CIDR prefix per line; `#` starts a comment. The output path must use the `.csv` extension; an existing regular file is overwritten.
 
 The input, blocklist, and output paths must be lexically distinct after conversion to absolute paths. Symlink and hard-link aliases are not detected. The output's parent directory must exist and be writable when the file is opened.

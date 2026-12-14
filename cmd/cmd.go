@@ -66,8 +66,8 @@ func ProcessCliArgs() (*model.Configuration, error) {
 		return nil, fmt.Errorf("invalid file path: %s. Please provide an existing .csv file", cfg.FilePath)
 	}
 
-	if !isValidInPath(cfg.BlocklistPath) {
-		return nil, fmt.Errorf("invalid blocklist path: %s. Please provide an existing .csv file", cfg.BlocklistPath)
+	if !isValidBlocklistPath(cfg.BlocklistPath) {
+		return nil, fmt.Errorf("invalid blocklist path: %s. Please provide an existing .txt file", cfg.BlocklistPath)
 	}
 
 	if !isValidOutPath(cfg.OutputPath) {
@@ -85,6 +85,18 @@ func isValidInPath(path string) bool {
 
 	return strings.HasSuffix(lower, ".csv") &&
 		len(lower) > len(".csv") &&
+		err == nil &&
+		info.Mode().IsRegular()
+}
+
+// isValidBlocklistPath reports whether path is an existing regular .txt file.
+func isValidBlocklistPath(path string) bool {
+	base := filepath.Base(path)
+	lower := strings.ToLower(base)
+	info, err := os.Stat(path)
+
+	return strings.HasSuffix(lower, ".txt") &&
+		len(lower) > len(".txt") &&
 		err == nil &&
 		info.Mode().IsRegular()
 }

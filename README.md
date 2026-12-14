@@ -6,7 +6,7 @@ TLS scanner for the first assignment in Empirical Security Analysis & Engineerin
 ```sh
 go run . \
   -file hosts.csv \
-  -blocklist blocklist.csv \
+  -blocklist blocklist.txt \
   -output results.csv
 ```
 
@@ -15,7 +15,7 @@ Scans IPv4 hosts from a headerless CSV (`IP,domain`); the blocklist is plain tex
 | Parameter | Default | Description |
 |---|---:|---|
 | `-file` | required | Input CSV path. |
-| `-blocklist` | required | Blocklist path (must end in `.csv`). |
+| `-blocklist` | required | Blocklist path (must end in `.txt`). |
 | `-output` | required | Output CSV path. |
 | `-workers` | `20` | Number of scanner workers. |
 | `-global-rate-limit` | `100` | ClientHello requests per second globally. |

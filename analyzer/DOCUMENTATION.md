@@ -53,4 +53,5 @@ These probes return a `model.ErrorBehavior`; callers provide values expected to 
 | `TLSErrorBehavior` | The server sent a TLS alert. |
 | `TCPErrorBehavior` | The server closed or reset the connection without an alert (`TCPErrors`). |
 | `UnrelatedError` | None of the above, e.g. timeout or unreachable host. |
-| `NoError` | No probe was run; set by the scanner, not by the analyzer. |
+| `NoError` | Reserved for a completed probe without a classified error. |
+| `IndeterminableErrorBehavior` | The scanner could not run a meaningful probe because prerequisites were missing. |
