@@ -4,7 +4,7 @@ This document describes the current code structure. The component diagram is in 
 
 ## `main.go` and `cmd`
 
-`main.go` parses and validates the CLI arguments, opens the input and output files, loads the blocklist, and writes the CSV header. It starts the host loader, CSV writer, `cfg.Workers` scanner workers, and limiter cleanup goroutine. It waits for the workers, closes the output channel, signals and waits for cleanup, then waits for the writer to finish.
+`main.go` validates the CLI arguments, opens the input, loads the blocklist, then opens/truncates the output and writes its header. It starts the loader, writer, scanner workers, and limiter cleanup. It waits for workers, closes the output channel, stops and waits for cleanup, then waits for the writer.
 
 ## `loader`
 

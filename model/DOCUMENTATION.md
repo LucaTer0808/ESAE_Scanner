@@ -7,5 +7,6 @@
 - `Blocklist`: blocked IPs and prefixes. `NewBlocklist()` creates an empty one; `IsBlocked(addr)` checks an address.
 - `Analysis`: host identity, per-version TLS and cipher-suite results, TLS 1.3 group analysis, error behaviors, and ClientHello count.
 - `TlsResult`, `Preference`, `ErrorBehavior`: result and classification values used by `Analysis`.
+- `IndeterminableErrorBehavior` marks error-behavior analyses that could not be meaningfully run.
 - `HostUnreachableError`, `HandshakeTimeoutError`, `UnofferedCipherSuiteError`, `UnofferedGroupError`: scan/analyzer error types.
 - Cipher suite, group, and TLS version definitions, plus IANA name mappings (`iana.go`).

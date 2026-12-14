@@ -7,8 +7,9 @@ const (
 	TCPErrorBehavior ErrorBehavior = iota
 	TLSErrorBehavior
 	IgnoreErrorBehavior
-	UnrelatedError // the probe outcome does not match the classified behaviors
-	NoError        // no probe was run
+	UnrelatedError              // the probe outcome does not match the classified behaviors
+	NoError                     // reserved for a completed probe without a classified error
+	IndeterminableErrorBehavior // no meaningful probe result is available
 )
 
 // String returns the name of the error behavior.
@@ -24,6 +25,8 @@ func (r ErrorBehavior) String() string {
 		return "unrelated"
 	case NoError:
 		return "no error"
+	case IndeterminableErrorBehavior:
+		return "indeterminable"
 	default:
 		return "unknown"
 	}

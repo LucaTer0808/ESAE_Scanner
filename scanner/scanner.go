@@ -1,6 +1,7 @@
 package scanner
 
 import (
+	"log"
 	"slices"
 	"sync"
 
@@ -30,6 +31,7 @@ func ScanTarget(hosts <-chan model.Host, ana chan<- model.Analysis, wg *sync.Wai
 		ana <- analyzeHostTLSSetup(host)
 
 		limiter.Unregister(host)
+		log.Printf("%d targets scanned so far; last: %s:%s", metrics.TargetsProcessed.Add(1), host.IPv4, host.Domain)
 	}
 }
 
@@ -37,7 +39,7 @@ func ScanTarget(hosts <-chan model.Host, ana chan<- model.Analysis, wg *sync.Wai
 func analyzeHostTLSSetup(host model.Host) model.Analysis {
 	supportedTLSVersions := analyzer.SupportedTLSVersions(host)
 	supportedCipherSuites := analyzeSupportedCipherSuites(host, supportedTLSVersions)
-	var supportedGroups model.GroupAnalysis
+	supportedGroups := model.GroupAnalysis{Preference: model.Indeterminable}
 
 	if supportedTLSVersions[utls.VersionTLS13] == model.TlsSuccess {
 		supportedGroups = analyzeSupportedGroups(host)
@@ -65,6 +67,7 @@ func analyzeSupportedCipherSuites(host model.Host, versions map[uint16]model.Tls
 	analyzes := make(map[uint16]model.CipherSuiteAnalysis)
 
 	for _, tlsVersion := range tlsVersions {
+		analyzes[tlsVersion] = model.CipherSuiteAnalysis{Preference: model.Indeterminable}
 		if versions[tlsVersion] != model.TlsSuccess {
 			continue
 		}
@@ -99,7 +102,7 @@ func analyzeUnsupportedTLSVersionBehavior(host model.Host, versions map[uint16]m
 		}
 	}
 
-	return model.NoError
+	return model.IndeterminableErrorBehavior
 }
 
 // analyzeUnsupportedCipherSuiteBehavior probes the error behavior for unsupported cipher suites under the highest
@@ -118,7 +121,7 @@ func analyzeUnsupportedCipherSuiteBehavior(
 		}
 	}
 
-	return model.NoError
+	return model.IndeterminableErrorBehavior
 }
 
 // analyzeUnsupportedGroupBehavior probes the error behavior for the groups the host does not support under TLS 1.3.
@@ -128,7 +131,7 @@ func analyzeUnsupportedGroupBehavior(host model.Host,
 ) model.ErrorBehavior {
 	unsupportedGroups := utils.Difference(model.AllGroups, analysis.Groups)
 	if analysis.Err != nil || len(analysis.Groups) == 0 || len(unsupportedGroups) == 0 {
-		return model.NoError
+		return model.IndeterminableErrorBehavior
 	}
 
 	return analyzer.AnalyzeUnsupportedGroup(host, unsupportedGroups)

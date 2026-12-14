@@ -1,8 +1,8 @@
 # Metrics
 
-`metrics` counts how many ClientHellos have been sent per host. The counter is a package-level `map[model.Host]uint16`, protected by a `sync.Mutex`.
+`metrics` tracks ClientHellos per host and the total number of processed targets.
 
-- `RecordClientHello(host)` increments the host's counter by one. Called by `connection.SendClientHello`.
-- `TakeClientHelloCount(host)` returns the host's counter and removes its entry from the map. Called by `scanner.analyzeHostTLSSetup` after all analyses of a host.
+- `RecordClientHello(host)` increments a mutex-protected per-host counter; `TakeClientHelloCount(host)` returns and removes it.
+- `TargetsProcessed` is an `atomic.Int64`, incremented by `scanner.ScanTarget` after submitting each analysis to the output channel. It counts processed targets, not confirmed CSV writes.
 
-Because the entry is deleted when it is taken, the map only holds hosts that are currently being scanned. A host whose counter is never taken stays in memory permanently.
+The per-host map only retains entries for hosts whose counts have not yet been taken.
