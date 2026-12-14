@@ -13,7 +13,7 @@ The blocklist is read as plain text, one IPv4 address or IPv4 CIDR prefix per li
 203.0.113.5
 ```
 
-The CLI requires the blocklist path to end in `.csv`, although its contents are line-based rather than CSV.
+The CLI requires the blocklist path to end in `.txt`.
 
 ## Host input
 
