@@ -11,5 +11,8 @@
 | `-global-rate-limit` | 100 | Global ClientHello requests per second (must be > 0) |
 | `-ip-rate-limit` | 2 | ClientHello requests per second per IP (must be > 0) |
 | `-cleanup-interval` | 60 | Seconds between limiter cleanup runs (must be > 0) |
+| `-dial-timeout` | 5 | Seconds allowed to establish a TCP connection (must be > 0) |
+| `-handshake-timeout` | 10 | Seconds to wait for a ServerHello (must be > 0) |
+| `-max-retries` | 3 | Maximum attempts per request, including the first attempt (must be > 0) |
 
-The input file path must point to an existing `.csv` file.
+The input and blocklist paths must point to existing `.csv` files. The output path must use the `.csv` extension and must not already exist.

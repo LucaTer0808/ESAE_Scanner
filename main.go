@@ -34,6 +34,7 @@ func main() {
 
 	limiter.EnableRateLimiting(*cfg)
 	connection.SetTimeoutConfiguration(*cfg)
+	connection.SetTriesConfiguration(*cfg)
 
 	// To signal the cleanup goroutine when to stop cleaning up!
 	done := make(chan struct{})

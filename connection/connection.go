@@ -38,13 +38,13 @@ func SendClientHello(ch *utls.ClientHelloSpec, host model.Host) (*utls.PubServer
 	return serverHello, err
 }
 
-// buildConnection opens a TCP connection to the host on port 443 and wraps it in a utls client connection.
+// buildConnection opens a TCP connection to the host on port 443 and wraps it in an utls client connection.
 func buildConnection(ipv4 string) (*utls.UConn, error) {
-	conn, err := net.DialTimeout("tcp", net.JoinHostPort(ipv4, "443"), dialTimeout*time.Second)
+	conn, err := net.DialTimeout("tcp", net.JoinHostPort(ipv4, "443"), dialTimeout)
 	if err != nil {
 		return nil, &model.HostUnreachableError{IPv4: ipv4, Err: err} // if no TCP connection can be established
 	}
-	_ = conn.SetDeadline(time.Now().Add(handshakeTimeout * time.Second))
+	_ = conn.SetDeadline(time.Now().Add(handshakeTimeout))
 
 	uconn := utls.UClient(conn, &utls.Config{
 		InsecureSkipVerify: true, // we only care about the negotiated parameters, not about the certificate
@@ -53,15 +53,18 @@ func buildConnection(ipv4 string) (*utls.UConn, error) {
 	return uconn, nil
 }
 
+// SetTimeoutConfiguration sets the dial and handshake timeouts from cfg in seconds.
 func SetTimeoutConfiguration(cfg model.Configuration) {
-	dialTimeout = time.Duration(cfg.DialTimeout)
-	handshakeTimeout = time.Duration(cfg.HandshakeTimeout)
+	dialTimeout = time.Duration(cfg.DialTimeout) * time.Second
+	handshakeTimeout = time.Duration(cfg.HandshakeTimeout) * time.Second
 }
 
+// SetTriesConfiguration sets the maximum attempts per ClientHello request.
 func SetTriesConfiguration(cfg model.Configuration) {
 	tries = cfg.MaxTries
 }
 
+// sendClientHello waits for rate limiting, sends one ClientHello, and returns its ServerHello or an error.
 func sendClientHello(ch *utls.ClientHelloSpec, host model.Host) (*utls.PubServerHelloMsg, error) {
 	limiter.Wait(context.Background(), host.IPv4)
 	conn, err := buildConnection(host.IPv4)
