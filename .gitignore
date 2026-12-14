@@ -37,6 +37,9 @@ go.work.sum
 
 __pycache__/
 
+# Ignore paper and assignment
+*.pdf
+
 # Exclude executable in case someone builds it and then commits it
 /ESAE_Scanner
 
