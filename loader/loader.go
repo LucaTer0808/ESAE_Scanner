@@ -15,15 +15,8 @@ import (
 )
 
 // LoadHosts streams valid, non-blocked ip/domain rows from the CSV file into inputChan and closes it when done.
-func LoadHosts(inputPath string, blocklist *model.Blocklist, inputChan chan<- model.Host) {
+func LoadHosts(in *os.File, blocklist *model.Blocklist, inputChan chan<- model.Host) {
 	defer close(inputChan) // the sender has to close the channel to signal no further information will come
-
-	in, err := os.Open(inputPath)
-	if err != nil {
-		log.Printf("error opening input file: %v", err)
-		return
-	}
-	defer in.Close()
 
 	var sent, invalid, blocked int
 	defer func() {

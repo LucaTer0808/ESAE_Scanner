@@ -2,109 +2,135 @@ package writer
 
 import (
 	"encoding/csv"
-	"errors"
-	"fmt"
 	"log"
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/LucaTer0808/ESAE_Scanner/model"
-	utls "github.com/refraction-networking/utls"
 )
 
-func WriteToCSV(ana <-chan model.Analysis, outputPath string) error {
-	file, err := os.OpenFile(outputPath, os.O_WRONLY|os.O_CREATE, 0o644)
-	if err != nil {
+var tlsVersionColumns = []struct {
+	version uint16
+	name    string
+}{
+	{version: uint16(model.TLS10), name: "TLS1.0"},
+	{version: uint16(model.TLS11), name: "TLS1.1"},
+	{version: uint16(model.TLS12), name: "TLS1.2"},
+	{version: uint16(model.TLS13), name: "TLS1.3"},
+}
+
+// WriteHeaders writes and flushes CSV headers matching the analysis columns.
+func WriteHeaders(file *os.File) error {
+	csvWriter := csv.NewWriter(file)
+	if err := csvWriter.Write(csvHeaders()); err != nil {
 		return err
 	}
-	defer file.Close()
-	info, err := file.Stat()
-	if err != nil {
-		return err
-	}
+	csvWriter.Flush()
+	return csvWriter.Error()
+}
 
-	if info.Size() != 0 {
-		var answer string
-		var confirmed bool
-		for !confirmed {
-			question := "A file exists at the provided output path. Should it be overriden?"
-			fmt.Printf("%s (y/n): ", question)
-			if _, err := fmt.Scan(&answer); err != nil {
-				return fmt.Errorf("failed to read confirmation: %w", err)
-			}
-			switch strings.ToLower(answer) {
-			case "y", "yes":
-				confirmed = true
-			case "n", "no":
-				return errors.New("no valid output path")
-			default:
-				fmt.Println("Invalid input. Please enter y or n.")
-			}
-		}
-		if err := file.Truncate(0); err != nil {
-			return err
-		}
-		if _, err := file.Seek(0, 0); err != nil {
-			return err
-		}
-	}
+func WriteToCSV(file *os.File, ana <-chan model.Analysis, wg *sync.WaitGroup) {
+	defer wg.Done()
 
-	writer := csv.NewWriter(file)
-	headers := []string{
-		"CH Count", "TLS1.0 Result", "TLS 1.1 Result", "TLS 1.2 Result",
-		"TLS 1.3 Result", "Supported cipher suites", "Supported groups",
-		"Ciphersuite preference", "Group preference with keyshare", "Group preference without keyshare",
-		"Ciphersuite error", "Group error", "Version error", "SCSV Protection",
-	}
-	if err := writer.Write(headers); err != nil {
-		log.Printf("Failed to write headers: %v", err)
-	}
-	tlsVersions := []model.TLSVersion{model.TLS10, model.TLS11, model.TLS12, model.TLS13}
+	csvWriter := csv.NewWriter(file)
+	headers := csvHeaders()
 	for analysis := range ana {
 		finalOut := make([]string, 0, len(headers))
-		finalOut = append(finalOut, strconv.Itoa(analysis.Count))
-		for _, version := range tlsVersions {
-			result, ok := analysis.TLSResults[version]
+		finalOut = append(finalOut,
+			analysis.Host.IPv4,
+			analysis.Host.Domain,
+			strconv.FormatUint(uint64(analysis.ClientHelloCount), 10),
+		)
+		for _, version := range tlsVersionColumns {
+			result, ok := analysis.SupportedTLSVersions[version.version]
 			if !ok {
 				finalOut = append(finalOut, "-")
 			} else {
 				finalOut = append(finalOut, result.String())
 			}
 		}
-		var supportedCSNames []string
-		for _, cs := range analysis.SupportedCS {
-			name, ok := model.AllIANACipherSuites[cs]
+		for _, version := range tlsVersionColumns {
+			cipherAnalysis, ok := analysis.SupportedCipherSuites[version.version]
 			if !ok {
-				name = "Unknown"
+				finalOut = append(finalOut, "-", "-", "-")
+				continue
 			}
-			supportedCSNames = append(supportedCSNames, name)
+			var cipherSuiteNames []string
+			for _, cipherSuite := range cipherAnalysis.CipherSuites {
+				name, ok := model.AllIANACipherSuites[cipherSuite]
+				if !ok {
+					name = "Unknown"
+				}
+				cipherSuiteNames = append(cipherSuiteNames, name)
+			}
+			finalOut = append(finalOut,
+				formatList(cipherSuiteNames),
+				cipherAnalysis.Preference.String(),
+				formatError(cipherAnalysis.Err),
+			)
 		}
-		finalOut = append(finalOut, strings.Join(supportedCSNames, ","))
 		var supportedGroupNames []string
-		for _, g := range analysis.SupportedGroups {
-			name, ok := model.AllIANASupportedGroups[utls.CurveID(g)]
+		for _, group := range analysis.SupportedGroups.Groups {
+			name, ok := model.AllIANASupportedGroups[group]
 			if !ok {
 				name = "Unknown"
 			}
 			supportedGroupNames = append(supportedGroupNames, name)
 		}
 		finalOut = append(finalOut,
-			strings.Join(supportedGroupNames, ","),
-			analysis.CipherSuitePref.String(),
-			analysis.SupportedGroupsPrefWithKS.String(),
-			analysis.SupportedGroupsPrefNoKS.String(),
-			analysis.CipherErrorBehavior.String(),
+			formatList(supportedGroupNames),
+			analysis.SupportedGroups.Preference.String(),
+			formatError(analysis.SupportedGroups.Err),
+			analysis.TlsErrorBehaviour.String(),
+			analysis.CipherSuiteErrorBehaviour.String(),
 			analysis.GroupErrorBehavior.String(),
-			analysis.VersionErrorBehavior.String(),
-			strconv.FormatBool(analysis.SCSVWorks),
 		)
 
-		if err := writer.Write(finalOut); err != nil {
+		if err := csvWriter.Write(finalOut); err != nil {
 			log.Printf("Failed to write row: %v", err)
 		}
-
 	}
-	writer.Flush()
-	return writer.Error()
+	csvWriter.Flush()
+	if err := csvWriter.Error(); err != nil {
+		log.Printf("Failed to write CSV: %v", err)
+	}
+}
+
+func csvHeaders() []string {
+	headers := []string{"IPv4", "Domain", "CH Count"}
+	for _, version := range tlsVersionColumns {
+		headers = append(headers, version.name+" Result")
+	}
+	for _, version := range tlsVersionColumns {
+		headers = append(headers,
+			version.name+" Cipher Suites",
+			version.name+" Cipher Suite Preference",
+			version.name+" Cipher Suite Error",
+		)
+	}
+	headers = append(headers,
+		"TLS1.3 Supported Groups",
+		"TLS1.3 Group Preference",
+		"TLS1.3 Group Analysis Error",
+		"TLS Error Behavior",
+		"Cipher Suite Error Behavior",
+		"Group Error Behavior",
+	)
+	return headers
+}
+
+func formatList(values []string) string {
+	if len(values) == 0 {
+		return "-"
+	}
+	return strings.Join(values, ",")
+}
+
+func formatError(err error) string {
+	if err == nil {
+		return "-"
+	}
+	return err.Error()
 }

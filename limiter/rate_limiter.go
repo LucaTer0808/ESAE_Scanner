@@ -119,7 +119,9 @@ func (l *ipRateLimiter) unregister(host model.Host) {
 }
 
 // Cleanup removes idle IP entries every interval. Run it in its own goroutine. It returns once done is closed.
-func Cleanup(done <-chan struct{}, interval time.Duration) {
+func Cleanup(done <-chan struct{}, cfg model.Configuration, wg *sync.WaitGroup) {
+	defer wg.Done()
+
 	if instance == nil {
 		log.Printf("Cleanup cannot be started, no rate limiter enabled")
 		return
@@ -129,7 +131,7 @@ func Cleanup(done <-chan struct{}, interval time.Duration) {
 		select {
 		case <-done:
 			return
-		case <-time.After(interval):
+		case <-time.After(time.Duration(cfg.CleanupInterval) * time.Second):
 			instance.evictIdle()
 		}
 	}
