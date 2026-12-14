@@ -21,7 +21,9 @@ func ProcessCliArgs() (model.Configuration, error) {
 	flag.StringVar(&cfg.BlocklistPath, "blocklist", "", "Path to file to read blocklist (required)")
 	flag.Uint64Var(&cfg.GlobalRateLimit, "global-rate-limit", 100, "Number of ClientHello Requests per second globally")
 	flag.Uint64Var(&cfg.IPRateLimit, "ip-rate-limit", 2, "Number of ClientHello Requests per second per IP address")
-	flag.IntVar(&cfg.CleanupInterval, "cleanup-interval", 60, "Seconds the cleanup worker sleeps between two runs")
+	flag.Uint64Var(&cfg.CleanupInterval, "cleanup-interval", 60, "Seconds the cleanup worker sleeps between two runs")
+	flag.Uint64Var(&cfg.DialTimeout, "dial-timeout", 5, "Seconds before establishing a TCP connection times out")
+	flag.Uint64Var(&cfg.HandshakeTimeout, "handshake-timeout", 10, "Seconds to wait for a TLS ServerHello before timing out")
 	flag.Parse()
 
 	if cfg.FilePath == "" || cfg.BlocklistPath == "" || cfg.OutputPath == "" {
@@ -42,6 +44,14 @@ func ProcessCliArgs() (model.Configuration, error) {
 
 	if cfg.CleanupInterval <= 0 {
 		return model.Configuration{}, fmt.Errorf("cleanup interval must be greater than zero. Received %d", cfg.CleanupInterval)
+	}
+
+	if cfg.DialTimeout <= 0 {
+		return model.Configuration{}, fmt.Errorf("dial timeout must be greater than zero. Received %d", cfg.DialTimeout)
+	}
+
+	if cfg.HandshakeTimeout <= 0 {
+		return model.Configuration{}, fmt.Errorf("handshake timeout must be greater than zero. Received %d", cfg.HandshakeTimeout)
 	}
 
 	if !isValidInPath(cfg.FilePath) {

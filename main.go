@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/LucaTer0808/ESAE_Scanner/cmd"
+	"github.com/LucaTer0808/ESAE_Scanner/connection"
 	"github.com/LucaTer0808/ESAE_Scanner/limiter"
 	"github.com/LucaTer0808/ESAE_Scanner/loader"
 	"github.com/LucaTer0808/ESAE_Scanner/model"
@@ -32,6 +33,7 @@ func main() {
 	}
 
 	limiter.EnableRateLimiting(cfg)
+	connection.SetTimeoutConfiguration(cfg)
 
 	// To signal the cleanup goroutine when to stop cleaning up!
 	done := make(chan struct{})
