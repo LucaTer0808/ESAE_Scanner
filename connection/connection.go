@@ -12,15 +12,61 @@ import (
 	utls "github.com/refraction-networking/utls"
 )
 
-const (
-	dialTimeout      = 5 * time.Second
-	handshakeTimeout = 10 * time.Second
-)
+var dialTimeout time.Duration
+var handshakeTimeout time.Duration
+var tries uint64
 
 // SendClientHello sends the given ClientHello to the host on port 443 and returns the ServerHello it answers with.
 func SendClientHello(ch *utls.ClientHelloSpec, host model.Host) (*utls.PubServerHelloMsg, error) {
-	limiter.Wait(context.Background(), host.IPv4)
+	var serverHello *utls.PubServerHelloMsg
+	var err error
+	var sentTries = uint64(0)
 
+	for {
+		if sentTries == tries {
+			break
+		}
+
+		serverHello, err = sendClientHello(ch, host)
+		sentTries++
+
+		if err == nil {
+			break
+		}
+	}
+
+	return serverHello, err
+}
+
+// buildConnection opens a TCP connection to the host on port 443 and wraps it in an utls client connection.
+func buildConnection(ipv4 string) (*utls.UConn, error) {
+	conn, err := net.DialTimeout("tcp", net.JoinHostPort(ipv4, "443"), dialTimeout)
+	if err != nil {
+		return nil, &model.HostUnreachableError{IPv4: ipv4, Err: err} // if no TCP connection can be established
+	}
+	_ = conn.SetDeadline(time.Now().Add(handshakeTimeout))
+
+	uconn := utls.UClient(conn, &utls.Config{
+		InsecureSkipVerify: true, // we only care about the negotiated parameters, not about the certificate
+	}, utls.HelloCustom)
+
+	return uconn, nil
+}
+
+// SetTimeoutConfiguration sets the dial and handshake timeouts from cfg in seconds.
+func SetTimeoutConfiguration(cfg model.Configuration) {
+	dialTimeout = time.Duration(cfg.DialTimeout) * time.Second
+	handshakeTimeout = time.Duration(cfg.HandshakeTimeout) * time.Second
+}
+
+// SetTriesConfiguration sets the maximum attempts per ClientHello request.
+func SetTriesConfiguration(cfg model.Configuration) {
+	tries = cfg.MaxTries
+}
+
+// sendClientHello waits for rate limiting, sends one ClientHello, and returns its ServerHello or an error.
+func sendClientHello(ch *utls.ClientHelloSpec, host model.Host) (*utls.PubServerHelloMsg, error) {
+	limiter.Wait(context.Background(), host.IPv4)
 	conn, err := buildConnection(host.IPv4)
 	if err != nil {
 		return nil, err
@@ -43,19 +89,4 @@ func SendClientHello(ch *utls.ClientHelloSpec, host model.Host) (*utls.PubServer
 	}
 
 	return nil, handshakeErr
-}
-
-// buildConnection opens a TCP connection to the host on port 443 and wraps it in a utls client connection.
-func buildConnection(ipv4 string) (*utls.UConn, error) {
-	conn, err := net.DialTimeout("tcp", net.JoinHostPort(ipv4, "443"), dialTimeout)
-	if err != nil {
-		return nil, &model.HostUnreachableError{IPv4: ipv4, Err: err} // if no TCP connection can be established
-	}
-	_ = conn.SetDeadline(time.Now().Add(handshakeTimeout))
-
-	uconn := utls.UClient(conn, &utls.Config{
-		InsecureSkipVerify: true, // we only care about the negotiated parameters, not about the certificate
-	}, utls.HelloCustom)
-
-	return uconn, nil
 }

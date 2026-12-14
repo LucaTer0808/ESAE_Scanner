@@ -2,18 +2,12 @@ package limiter
 
 import (
 	"context"
-	"errors"
 	"log"
 	"sync"
 	"time"
 
 	"github.com/LucaTer0808/ESAE_Scanner/model"
 	"golang.org/x/time/rate"
-)
-
-var (
-	errNotEnabled    = errors.New("rate limiting is not enabled")
-	errNotRegistered = errors.New("ip address is not registered with the rate limiter")
 )
 
 type ipRateLimiter struct {
@@ -127,7 +121,7 @@ func (l *ipRateLimiter) unregister(host model.Host) {
 // Cleanup removes idle IP entries every interval. Run it in its own goroutine. It returns once done is closed.
 func Cleanup(done <-chan struct{}, interval time.Duration) {
 	if instance == nil {
-		log.Printf("cleanup not started: %v", errNotEnabled)
+		log.Printf("Cleanup cannot be started, no rate limiter enabled")
 		return
 	}
 
