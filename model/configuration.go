@@ -10,4 +10,5 @@ type Configuration struct {
 	CleanupInterval  uint64
 	DialTimeout      uint64
 	HandshakeTimeout uint64
+	MaxTries         uint64
 }

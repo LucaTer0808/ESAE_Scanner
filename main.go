@@ -18,7 +18,7 @@ import (
 func main() {
 	cfg, err := cmd.ProcessCliArgs()
 
-	if err != nil {
+	if err != nil || cfg == nil {
 		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -32,8 +32,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	limiter.EnableRateLimiting(cfg)
-	connection.SetTimeoutConfiguration(cfg)
+	limiter.EnableRateLimiting(*cfg)
+	connection.SetTimeoutConfiguration(*cfg)
 
 	// To signal the cleanup goroutine when to stop cleaning up!
 	done := make(chan struct{})
@@ -43,7 +43,7 @@ func main() {
 
 	go loader.LoadHosts(cfg.FilePath, &blocklist, inputChan)
 
-	wg := startWorkers(cfg, inputChan, outputChan)
+	wg := startWorkers(*cfg, inputChan, outputChan)
 
 	go waitAndCloseOutputChannel(wg, outputChan)
 }
