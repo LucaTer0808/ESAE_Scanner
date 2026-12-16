@@ -86,6 +86,7 @@ func WriteToCSV(file *os.File, ana <-chan model.Analysis, wg *sync.WaitGroup) {
 			analysis.TlsErrorBehaviour.String(),
 			analysis.CipherSuiteErrorBehaviour.String(),
 			analysis.GroupErrorBehavior.String(),
+			analysis.SCSVSupport.String(),
 		)
 
 		if err := csvWriter.Write(finalOut); err != nil {
@@ -117,6 +118,7 @@ func csvHeaders() []string {
 		"TLS Error Behavior",
 		"Cipher Suite Error Behavior",
 		"Group Error Behavior",
+		"SCSV status",
 	)
 	return headers
 }

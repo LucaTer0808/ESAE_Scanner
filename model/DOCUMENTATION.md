@@ -10,3 +10,4 @@
 - `IndeterminableErrorBehavior` marks error-behavior analyses that could not be meaningfully run.
 - `HostUnreachableError`, `HandshakeTimeoutError`, `UnofferedCipherSuiteError`, `UnofferedGroupError`: scan/analyzer error types.
 - Cipher suite, group, and TLS version definitions, plus IANA name mappings (`iana.go`).
+- `SCSVSupport`: Indicates the possible states of SCSV support.
