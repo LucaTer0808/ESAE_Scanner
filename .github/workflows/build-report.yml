@@ -2,29 +2,11 @@ name: Build REPORT PDF
 
 on:
   pull_request:
-    paths:
-      - 'REPORT.*'
-      - '**/*.tex'
-      - '**/*.bib'
-      - '**/*.sty'
-      - '**/*.cls'
-      - '**/*.pdf'
-      - '**/*.png'
-      - '**/*.jpg'
-      - '**/*.jpeg'
-  push:
     branches:
       - main
-    paths:
-      - 'REPORT.*'
-      - '**/*.tex'
-      - '**/*.bib'
-      - '**/*.sty'
-      - '**/*.cls'
-      - '**/*.pdf'
-      - '**/*.png'
-      - '**/*.jpg'
-      - '**/*.jpeg'
+  push:
+    branches:
+      - '**'
   workflow_dispatch:
 
 permissions:
