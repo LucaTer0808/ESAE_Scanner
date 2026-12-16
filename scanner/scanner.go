@@ -49,6 +49,7 @@ func analyzeHostTLSSetup(host model.Host) model.Analysis {
 	csErrorBehavior := analyzeUnsupportedCipherSuiteBehavior(host, supportedTLSVersions, supportedCipherSuites)
 	groupErrorBehavior := analyzeUnsupportedGroupBehavior(host, supportedGroups, supportedTLSVersions)
 	clientHellos := metrics.TakeClientHelloCount(host)
+	scsvSupport := analyzer.AnalyzeSCSVSupport(host, supportedTLSVersions)
 
 	return model.Analysis{
 		Host:                      host,
@@ -59,6 +60,7 @@ func analyzeHostTLSSetup(host model.Host) model.Analysis {
 		CipherSuiteErrorBehaviour: csErrorBehavior,
 		GroupErrorBehavior:        groupErrorBehavior,
 		ClientHelloCount:          clientHellos,
+		SCSVSupport:               scsvSupport,
 	}
 }
 

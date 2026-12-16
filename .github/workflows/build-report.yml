@@ -1,0 +1,41 @@
+name: Build REPORT PDF
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for REPORT.tex
+        id: report
+        run: |
+          if [ -f REPORT.tex ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Render REPORT.pdf
+        if: steps.report.outputs.exists == 'true'
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: REPORT.tex
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+
+      - name: Upload REPORT.pdf
+        if: steps.report.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-pdf
+          path: REPORT.pdf
+          if-no-files-found: error

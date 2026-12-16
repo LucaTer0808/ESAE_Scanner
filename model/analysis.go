@@ -10,4 +10,5 @@ type Analysis struct {
 	CipherSuiteErrorBehaviour ErrorBehavior
 	GroupErrorBehavior        ErrorBehavior
 	ClientHelloCount          uint16
+	SCSVSupport               SCSVSupport
 }

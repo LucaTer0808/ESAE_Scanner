@@ -55,3 +55,14 @@ These probes return a `model.ErrorBehavior`; callers provide values expected to 
 | `UnrelatedError` | None of the above, e.g. timeout or unreachable host. |
 | `NoError` | Reserved for a completed probe without a classified error. |
 | `IndeterminableErrorBehavior` | The scanner could not run a meaningful probe because prerequisites were missing. |
+
+## SCSV support
+
+`AnalyzeSCSVSupport(host, versions)` checks if there a given host supports two or more versions of TLS and is thus vulnerable to downgrading attacks. If two or more versions are detected, 
+the second highest is used together with the fallback SCSV suite to check correct downgrade handling of the host. 
+
+| Result | Meaning |
+|---|---|
+| `Supported` | The server sent the correct tls alert (inappropriate fallback). |
+| `Unsupported` | The server accepted the downgraded handshake. |
+| `Indeterminate` | The handshake did not succeed due to reasons other than the correct alert. |

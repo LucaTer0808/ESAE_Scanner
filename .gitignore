@@ -40,6 +40,11 @@ __pycache__/
 # Ignore paper and assignment
 *.pdf
 
+# Ignore input and output files
+hosts.csv
+results.csv
+*.txt
+
 # Exclude executable in case someone builds it and then commits it
 /ESAE_Scanner
 
