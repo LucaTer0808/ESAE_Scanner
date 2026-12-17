@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Layout ----------
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+
+% ---------- Columns and commands ----------
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{R}{>{\RaggedLeft\arraybackslash}X}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TODO: #1]}}}
+\newcommand{\na}{N/A}
+\newcommand{\germandate}{%
+  \ifnum\day<10 0\fi\the\day.%
+  \ifnum\month<10 0\fi\the\month.%
+  \the\year}
+
+% Full-width table: \begin{fulltable}{columns} ... \end{fulltable}
+\newenvironment{fulltable}[1]
+  {\par\medskip\small\tabularx{\textwidth}{#1}\toprule}
+  {\bottomrule\endtabularx\par\medskip}
+
+\title{Assignment 1\\[0.5em]
+       \large Empirical Security Analysis \& Engineering, WT2026/27}
+\author{Jakub Kovarik, Luca Nicolas Terfehr, Jonas Pollpeter}
+\date{\germandate}
+
+\begin{document}
+\maketitle
+
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\textbf{Group:} & 2 \\
+\textbf{Measurement date:} & 19.12.2026 \\
+\textbf{Scanner revision:} & \todo{commit hash} \\
+\textbf{Analysis scripts/revision:} & \todo{scripts and commit hash} \\
+\end{tabularx}
+
+\section{Introduction and research questions}
+
+\begin{itemize}
+  \item Aim and paper results replicated: \todo{briefly state}
+  \item Research questions: \todo{list}
+  \item Target sample: 1,600 assigned IPv4 IP/domain targets;
+        actual sample analyzed: \todo{count}
+\end{itemize}
+
+\section{Method}
+
+\subsection{Scanner}
+
+\begin{itemize}
+  \item Language/library: \todo{TODO}
+  \item Probe sequence and elimination: \todo{TODO}
+  \item Measured parameters: \todo{TODO}
+  \item Preference inference: \todo{TODO}
+  \item Error behavior: \todo{TODO}
+  \item ClientHello cost: \todo{TODO}
+  \item Output/partial results: \todo{TODO}
+\end{itemize}
+
+\subsection{Design decisions and assumptions}
+
+\begin{fulltable}{YYY}
+Decision/assumption & Choice & Reason/effect \\
+\midrule
+Candidate registry snapshot & \todo{date/version} & \todo{reason} \\
+TLS outcome definitions & \todo{definitions} & \todo{reason} \\
+Preference/indeterminable results & \todo{definition} & \todo{reason} \\
+Configuration identity & \todo{fields and canonicalization} & \todo{reason} \\
+Denominators & \todo{definitions} & \todo{reason} \\
+Other & \todo{decision} & \todo{reason} \\
+\end{fulltable}
+
+\subsection{Deviations from DissecTLS}
+
+\begin{itemize}
+  \item Implemented properties: \todo{list}
+  \item Omitted properties/optional features: \todo{list}
+  \item Differences in probes, scheduling, classification, or output:
+        \todo{list}
+\end{itemize}
+
+\section{Validation}
+
+Task 2 validation completed on locally run servers.
+
+\begin{fulltable}{YYYY}
+Test case & Configured ground truth & Scanner result & Match/notes \\
+\midrule
+TLS versions & \todo{configuration} & \todo{result} & \todo{notes} \\
+Cipher suites and preference & \todo{configuration} & \todo{result} & \todo{notes} \\
+TLS 1.3 groups and preference & \todo{configuration} & \todo{result} & \todo{notes} \\
+Unsupported-parameter behavior & \todo{configuration} & \todo{result} & \todo{notes} \\
+ClientHello count/packet capture & \todo{expected} & \todo{observed} & \todo{capture method} \\
+Other & \todo{configuration} & \todo{result} & \todo{notes} \\
+\end{fulltable}
+
+\begin{itemize}
+  \item Server setup/configurations: \todo{details}
+  \item Validation commands: \todo{commands}
+  \item Problems/fixes: \todo{details or none}
+\end{itemize}
+
+\section{Measurement}
+
+\subsection{Assignment requirements checklist}
+
+\begin{itemize}[label=$\square$]
+  \item VM: \url{esae.teaching.internet-transparency.org};
+        booked day: 19.12.2026
+  \item Scan only \path{/data/assignment1/group-2.csv}; no other targets
+  \item Exclude \path{/data/assignment1/blocklist.txt}
+  \item At most 2 ClientHellos/second per IP across domains
+  \item At most 100 ClientHellos/second globally
+  \item One scan only; repeat only 100 targets for Task 3.7
+  \item If the scan fails, contact instructors before restarting
+  \item Keep scanner output and raw data in the group's VM home directory
+\end{itemize}
+
+\subsection{Run record}
+
+\begin{fulltable}{YY}
+Item & Value \\
+\midrule
+Booked day/actual start and end & \todo{time and timezone} \\
+Exact command & \todo{command} \\
+Input/output paths & \todo{paths} \\
+Rate limits, retries, timeouts, workers & \todo{values} \\
+Assigned/excluded/attempted/output targets & \todo{counts} \\
+Total ClientHellos & \todo{count} \\
+Deviations or unexpected events & \todo{details or none} \\
+\end{fulltable}
+
+\section{Results}
+
+For each value, include the paper value, our value, denominator/definition,
+difference and explanation, and the script that computed our value.
+
+\subsection{Overview and cost (Task 3.1; paper Table 3)}
+
+\begin{fulltable}{YRRYY}
+Measure & Paper & This study & Difference\slash explanation & Script \\
+\midrule
+Targets & 22,075 & \todo{count} & \todo{explain} & \todo{name} \\
+Total ClientHellos & 530.6k & \todo{count} & \todo{explain} & \todo{name} \\
+Average ClientHellos\slash target & 24.0 & \todo{value} & \todo{explain} & \todo{name} \\
+Not scanned\slash no output and reasons & \na & \todo{count\slash reasons} & \todo{explain} & \todo{name} \\
+\end{fulltable}
+
+\subsection{TLS versions (Task 3.2; paper Table 6)}
+
+\begin{fulltable}{llRRYY}
+Version & Outcome & Paper & This study & Difference\slash explanation & Script \\
+\midrule
+TLS 1.0 & Success & 62.83\% & \todo{value} & \todo{explain} & \todo{name} \\
+ & Abort & 37.61\% & \todo{value} & \todo{explain} & \todo{name} \\
+ & Downgrade & 0.02\% & \todo{value} & \todo{explain} & \todo{name} \\
+\addlinespace
+TLS 1.1 & Success & 65.24\% & \todo{value} & \todo{explain} & \todo{name} \\
+ & Abort & 35.03\% & \todo{value} & \todo{explain} & \todo{name} \\
+ & Downgrade & 0.21\% & \todo{value} & \todo{explain} & \todo{name} \\
+\addlinespace
+TLS 1.2 & Success & 99.57\% & \todo{value} & \todo{explain} & \todo{name} \\
+ & Abort & 0.32\% & \todo{value} & \todo{explain} & \todo{name} \\
+ & Downgrade & 0.15\% & \todo{value} & \todo{explain} & \todo{name} \\
+\addlinespace
+TLS 1.3 & Success & 74.57\% & \todo{value} & \todo{explain} & \todo{name} \\
+ & Abort & 0.00\% & \todo{value} & \todo{explain} & \todo{name} \\
+ & Downgrade & 25.90\% & \todo{value} & \todo{explain} & \todo{name} \\
+\end{fulltable}
+
+Denominator/treatment of unreachable and indeterminate targets:
+\todo{definition}
+
+\subsection{Preferences (Task 3.3; paper Table 8)}
+
+\begin{fulltable}{>{\hsize=1.5\hsize}Y
+  >{\hsize=.95\hsize}R >{\hsize=.85\hsize}R
+  >{\hsize=.95\hsize}R >{\hsize=.85\hsize}R
+  >{\hsize=.9\hsize}Y}
+Parameter & Paper determined & Paper client \% & This determined & This client \% & Script \\
+\midrule
+Cipher suites & 2,334,678 & 4.63\% & \todo{count} & \todo{percent} & \todo{name} \\
+Groups, without key share & 2,125,081 & 5.58\% & \todo{count} & \todo{percent} & \todo{name} \\
+Groups, with key share (optional) & 1,661,825 & 28.60\% & \todo{count\slash\na} & \todo{percent\slash\na} & \todo{name} \\
+Other implemented optional part & \todo{value\slash\na} & \todo{value\slash\na} & \todo{value\slash\na} & \todo{value\slash\na} & \todo{name} \\
+\end{fulltable}
+
+Difference/denominator notes: \todo{notes}
+
+\subsection{Popular parameters (Task 3.4; paper Table 7)}
+
+Dowdall rule: rank $i$ receives score $1/i$; sum scores across target priority
+lists and rank by descending total. Treatment of client-preference sets, ties,
+partial results, and TLS versions: \todo{definition}
+
+\begin{fulltable}{r
+  >{\hsize=1.3\hsize}Y >{\hsize=.8\hsize}Y
+  >{\hsize=1.1\hsize}Y >{\hsize=.8\hsize}Y}
+Rank & Paper cipher suite & Our cipher suite & Paper group & Our group \\
+\midrule
+1 & \path{aes_256_gcm_sha384} & \todo{value} & \path{x25519} & \todo{value} \\
+2 & \path{chacha20_poly1305_sha256} & \todo{value} & \path{secp256r1} & \todo{value} \\
+3 & \path{aes_128_gcm_sha256} & \todo{value} & \path{secp384r1} & \todo{value} \\
+4 & \path{ecdhe_rsa_with_aes_128_gcm_sha256} & \todo{value} & \path{secp521r1} & \todo{value} \\
+5 & \path{ecdhe_rsa_with_aes_256_gcm_sha384} & \todo{value} & \path{x448} & \todo{value} \\
+6 & \path{ecdhe_ecdsa_with_chacha20_poly1305_sha256} & \todo{value} & \path{brainpoolP512r1} & \todo{value} \\
+7 & \path{ecdhe_ecdsa_with_aes_128_gcm_sha256} & \todo{value} & \path{brainpoolP384r1} & \todo{value} \\
+8 & \path{ecdhe_rsa_with_aes_256_cbc_sha384} & \todo{value} & \path{secp256k1} & \todo{value} \\
+9 & \path{ecdhe_rsa_with_aes_128_cbc_sha256} & \todo{value} & \path{brainpoolP256r1} & \todo{value} \\
+10 & \path{ecdhe_ecdsa_with_aes_128_cbc_sha} & \todo{value} & \path{sect571r1} & \todo{value} \\
+\midrule
+\multicolumn{1}{l}{Distinct} & 152 & \todo{count} & 45 & \todo{count} \\
+\end{fulltable}
+
+Change since 2022/interpretation: \todo{summary}
+
+Analysis script: \todo{name}
+
+\subsection{Deprecated cipher suites (Task 3.5; paper Table 9)}
+
+\begin{fulltable}{YRRRRY}
+Category & Paper targets & Paper \% & Our targets & Our \% & Script \\
+\midrule
+Null & 376 & 0.02\% & \todo{count} & \todo{percent} & \todo{name} \\
+Export & 1,403 & 0.06\% & \todo{count} & \todo{percent} & \todo{name} \\
+Anonymous & 1,606 & 0.07\% & \todo{count} & \todo{percent} & \todo{name} \\
+RC4 & 36,281 & 1.56\% & \todo{count} & \todo{percent} & \todo{name} \\
+Any & 36,694 & 1.58\% & \todo{count} & \todo{percent} & \todo{name} \\
+\end{fulltable}
+
+Category mapping, denominator, and difference explanation: \todo{details}
+
+\subsection{Configurations (Task 3.6)}
+
+\begin{fulltable}{YYYY}
+Measure & Paper & This study & Script \\
+\midrule
+Distinct configurations & 3,450 (Table 3) & \todo{count} & \todo{name} \\
+Most common configuration(s) & \todo{value\slash\na} & \todo{value} & \todo{name} \\
+\end{fulltable}
+
+Configuration key/incomplete-result handling: \todo{definition}
+
+\subsection{Consistency (Task 3.7)}
+
+\begin{fulltable}{YYY}
+Measure & Result & Script \\
+\midrule
+Targets repeated & 100 & \todo{name} \\
+Targets with differing results & \todo{count} & \todo{name} \\
+Difference rate & \todo{rate} & \todo{name} \\
+Fields that differed & \todo{fields} & \todo{name} \\
+\end{fulltable}
+
+Target selection/comparison rule: \todo{definition}
+
+Comparison with Section 6, including the paper's discussion of inconsistent
+responses and prior report of about 1\%: \todo{comparison}
+
+\section{Discussion}
+
+\begin{itemize}
+  \item Replicated/not replicated/not directly comparable: \todo{summary}
+  \item Limitations and threats to validity: \todo{list}
+  \item Ethical considerations and safeguards actually used: \todo{list}
+\end{itemize}
+
+\section{Problems and solutions}
+
+\begin{fulltable}{YYY}
+Problem & Diagnosis & Solution/remaining effect \\
+\midrule
+\todo{problem} & \todo{diagnosis} & \todo{solution} \\
+\end{fulltable}
+
+\section{AI use}
+
+\begin{fulltable}{YY}
+Tool & Use \\
+\midrule
+Copilot Fusion (gpt-6-luna) & Assist with structuring the report and formatting it in LaTeX \\
+\todo{tool} & \todo{use} \\
+\end{fulltable}
+
+\begin{thebibliography}{9}
+  \bibitem{dissectls} M. Sosnowski, J. Zirngibl, P. Sattler, and G. Carle.
+    ``DissecTLS: A Scalable Active Scanner for TLS Server Configurations,
+    Capabilities, and TLS Fingerprinting.'' PAM 2023, LNCS 13882,
+    pp. 110--126. \url{https://doi.org/10.1007/978-3-031-28486-1_6}
+  \bibitem{assignment} Empirical Security Analysis \& Engineering, WT2026/27,
+    Assignment 1.
+  \bibitem{other} \todo{additional references, datasets, and tools}
+\end{thebibliography}
+
+\end{document}
