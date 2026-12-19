@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  19 DEC 2026 21:46
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  20 DEC 2026 00:36
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -483,19 +483,14 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 63.
  (/usr/share/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-Underfull \hbox (badness 10000) in paragraph at lines 80--135
-
- []
-
-[1
+) [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [2]
-Underfull \hbox (badness 1688) in paragraph at lines 186--186
+Underfull \hbox (badness 1688) in paragraph at lines 201--201
 []|\T1/lmr/m/n/10 (+20) ClientHello 
  []
 
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 199.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 214.
 (/usr/share/texmf-dist/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -504,107 +499,107 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
  [3]
-Underfull \hbox (badness 1769) in paragraph at lines 240--240
+Underfull \hbox (badness 1769) in paragraph at lines 255--255
  []|\T1/lmr/m/n/10 (+20) Paper|
  []
 
 
-Underfull \hbox (badness 1584) in paragraph at lines 240--240
+Underfull \hbox (badness 1584) in paragraph at lines 255--255
  []|\T1/lmr/m/n/10 (+20) 22,075|
  []
 
 
-Underfull \hbox (badness 1558) in paragraph at lines 240--240
+Underfull \hbox (badness 1558) in paragraph at lines 255--255
  []|\T1/lmr/m/n/10 (+20) 530.6k|
  []
 
 
-Underfull \hbox (badness 2644) in paragraph at lines 240--240
+Underfull \hbox (badness 2644) in paragraph at lines 255--255
  []|\T1/lmr/m/n/10 (+20) 24.0|
  []
 
 
-Underfull \hbox (badness 2376) in paragraph at lines 240--240
+Underfull \hbox (badness 2376) in paragraph at lines 255--255
  []|\T1/lmr/m/n/10 (+20) N/A|
  []
 
 
-Underfull \hbox (badness 1565) in paragraph at lines 263--263
+Underfull \hbox (badness 1565) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) Paper|
  []
 
 
-Underfull \hbox (badness 1137) in paragraph at lines 263--263
+Underfull \hbox (badness 1137) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 62.83%|
  []
 
 
-Underfull \hbox (badness 1137) in paragraph at lines 263--263
+Underfull \hbox (badness 1137) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 37.61%|
  []
 
 
-Underfull \hbox (badness 1533) in paragraph at lines 263--263
+Underfull \hbox (badness 1533) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 0.02%|
  []
 
 
-Underfull \hbox (badness 1137) in paragraph at lines 263--263
+Underfull \hbox (badness 1137) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 65.24%|
  []
 
 
-Underfull \hbox (badness 1137) in paragraph at lines 263--263
+Underfull \hbox (badness 1137) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 35.03%|
  []
 
 
-Underfull \hbox (badness 1533) in paragraph at lines 263--263
+Underfull \hbox (badness 1533) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 0.21%|
  []
 
 
-Underfull \hbox (badness 1137) in paragraph at lines 263--263
+Underfull \hbox (badness 1137) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 99.57%|
  []
 
 
-Underfull \hbox (badness 1533) in paragraph at lines 263--263
+Underfull \hbox (badness 1533) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 0.32%|
  []
 
 
-Underfull \hbox (badness 1533) in paragraph at lines 263--263
+Underfull \hbox (badness 1533) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 0.15%|
  []
 
 
-Underfull \hbox (badness 1137) in paragraph at lines 263--263
+Underfull \hbox (badness 1137) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 74.57%|
  []
 
 
-Underfull \hbox (badness 1533) in paragraph at lines 263--263
+Underfull \hbox (badness 1533) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 0.00%|
  []
 
 
-Underfull \hbox (badness 1137) in paragraph at lines 263--263
+Underfull \hbox (badness 1137) in paragraph at lines 278--278
  []|\T1/lmr/m/n/10 (+20) 25.90%|
  []
 
 [4]
-Underfull \hbox (badness 10000) in alignment at lines 286--286
+Underfull \hbox (badness 10000) in alignment at lines 301--301
 [][][][][][] 
  []
 
 [5]
-Underfull \hbox (badness 10000) in alignment at lines 323--323
+Underfull \hbox (badness 10000) in alignment at lines 338--338
 [][][][][] 
  []
 
 
-Underfull \hbox (badness 1406) in paragraph at lines 339--339
+Underfull \hbox (badness 1406) in paragraph at lines 354--354
  []|\T1/lmr/m/n/10 (+20) 376|
  []
 
@@ -614,21 +609,21 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `REPORT.out' has not changed.
-(rerunfilecheck)             Checksum: 91F4882FEB814804AB4D6AB78242AA14;3593.
+(rerunfilecheck)             Checksum: 758DB8304BBB981C14E4DA3EED7093F5;3475.
  ) 
 Here is how much of TeX's memory you used:
- 14161 strings out of 469515
- 223481 string characters out of 5470806
- 706729 words of memory out of 5000000
- 42477 multiletter control sequences out of 15000+600000
- 689551 words of font info for 143 fonts, out of 8000000 for 9000
+ 14169 strings out of 469515
+ 223555 string characters out of 5470806
+ 705729 words of memory out of 5000000
+ 42476 multiletter control sequences out of 15000+600000
+ 689966 words of font info for 148 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,9n,79p,1003b,593s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,9n,79p,1003b,589s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmmi10.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmr17.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb>
-Output written on REPORT.pdf (8 pages, 204063 bytes).
+Output written on REPORT.pdf (8 pages, 205804 bytes).
 PDF statistics:
- 188 PDF objects out of 1000 (max. 8388607)
- 158 compressed objects within 2 object streams
- 33 named destinations out of 1000 (max. 500000)
- 36001 words of extra memory for PDF output out of 42996 (max. 10000000)
+ 184 PDF objects out of 1000 (max. 8388607)
+ 154 compressed objects within 2 object streams
+ 32 named destinations out of 1000 (max. 500000)
+ 35993 words of extra memory for PDF output out of 42996 (max. 10000000)
 
