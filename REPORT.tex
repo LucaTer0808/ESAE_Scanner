@@ -79,12 +79,13 @@ we provide possible explanations for the observed deviations.
 \section{Method}
 
 \subsection{Architecture of the scanner}
+\subsubsection{Language and interface}
 The choice of programming language for the scanner was Go, mainly
 because of the natively provided support for concurrency and thread
 safety through the use of channels. Due to the scanner being highly
 I/O-bound, a high degree of concurrency is very beneficial for both
-the structure as well as the performance of our scanner. \\
-Additionally, the uTLS library, a fork of the standard TLS library in
+the structure as well as the performance of our scanner. Additionally,
+the uTLS library \cite{utls}, a fork of the standard TLS library in
 Go, provides low-level access to the ClientHello allowing us to
 manipulate the necessary parameters for our measurements. \\
 Our scanner provides some parameters the user can set to configure
@@ -95,19 +96,21 @@ path to write the results to. The optional parameters are the amount of
 workers the scanner should use, global and per IP rate limits, the TCP
 and handshake timeout, the interval between cleanup runs and the maximum
 amount of retries per target. \\
+\subsubsection{Input processing}
 When the scanner is run with the invocation of the main file with fitting
 arguments, the arguments pass basic validation, e.g. number of workers being
 a positive integer and other requirements set on the arguments. \\
 After validation the blocklist is read and stored in memory and the worker
 responsible for reading the input file containing the targets is started.
 For the communication between this worker and the workers doing the actual
-scanning a channel with a fixed capacity (4 * number of workers) is used.
+scanning a channel with a fixed capacity (4 * number of workers) is used. \\
 The CSV reader reads input lines, checks them against the blocklist and the
 format requirements. If all is valid, the line is written into the channel.
 This is repeated until the full capacity of the channel is reached, upon
 which the reader pauses to minimize memory footprint.
 The next step is starting the scanner workers together with the writer worker
 which is responsible for writing the results of each scan into a output CSV. \\
+\subsubsection{Scanning process}
 The scanning process begins with the TLS versions. For each TLS version the
 scanner sends one probe to the target, including all supported
 ciphers and groups
@@ -155,10 +158,12 @@ if the server is susceptible to downgrade attacks, meaning that more than one
 TLS version is supported. If this is the case, a probe with the second lowest
 supported version together with the designated SCSV protection cipher is sent
 to the server. The server is classified as supporting SCSV if and only is the
-server sends the appropriate "inappropriate fallback" TLS alert. If the server
+server sends the "inappropriate fallback" TLS alert. If the server
 responds with a normal server hello, the server is counted as not supporting
 SCSV. Any other error is labeled as indeterminate. \\
-During all of the steps described in this section the scanner workers track
+\subsubsection{Output and side processes}
+During all of the steps described in the previous section the scanner
+workers track
 the number of client hellos sent to each target to get the results of the
 analysis. This is done by each sent client hello being tracked in a
 thread-safe map that holds the count for each target currently being analyzed,
@@ -208,31 +213,18 @@ scanner recognizing the correct value each time. The CH count was 37
 which was confirmed using a packet capture done using tcpdump/4.99.7.
 
 \section{Measurement}
-\begin{itemize}[label=$\square$]
-    \item VM: \url{esae.teaching.internet-transparency.org};
-        booked day: 19.12.2026
-    \item Scan only \path{/data/assignment1/group-2.csv}; no other targets
-    \item Exclude \path{/data/assignment1/blocklist.txt}
-    \item At most 2 ClientHellos/second per IP across domains
-    \item At most 100 ClientHellos/second globally
-    \item One scan only; repeat only 100 targets for Task 3.7
-    \item If the scan fails, contact instructors before restarting
-    \item Keep scanner output and raw data in the group's VM home directory
-\end{itemize}
-
-\subsection{Run record}
-
-\begin{fulltable}{YY}
-    Item & Value \\
-    \midrule
-    Booked day/actual start and end & \todo{time and timezone} \\
-    Exact command & \todo{command} \\
-    Input/output paths & \todo{paths} \\
-    Rate limits, retries, timeouts, workers & \todo{values} \\
-    Assigned/excluded/attempted/output targets & \todo{counts} \\
-    Total ClientHellos & \todo{count} \\
-    Deviations or unexpected events & \todo{details or none} \\
-\end{fulltable}
+The measurements were done on the provided VM, scanning only the
+intended targets which were in the csv file assigned to our group
+minus the entries in the blocklist, although we found no blocked
+entries in our targets. The rate limits were kept at our
+defaults, which are the limits set by the assignment task. We
+scanned all targets in the initial scan and then repeated a sample
+of 100 targets to check if server responses are consistent over time.
+Both scans ran without any errors in the scanning process or any
+other notable difficulties. The commands we ran started our scanner
+(go run main.go), specified the input (-file) and output (-output)
+file together with the blocklist (-blocklist) keeping all other
+arguments at their default values.
 
 \section{Results}
 
@@ -390,11 +382,23 @@ responses and prior report of about 1\%: \todo{comparison}
 \end{itemize}
 
 \section{Problems and solutions}
-
+The table lists the problems we encountered during the implementation of our
+scanner including the cause and the mitigation we applied to proceed
+with our measurements. The causes of both problems were found when doing
+small scale tests of the scanner during the implementation process.
 \begin{fulltable}{YYY}
-    Problem & Diagnosis & Solution/remaining effect \\
+    Problem & Cause & Solution \\
     \midrule
-    \todo{problem} & \todo{diagnosis} & \todo{solution} \\
+    Servers rejected client hellos with valid ciphers they were
+    supposed to accept. &
+    Offering all cipher suites for each TLS version, not only the
+    officially supported ones for the given version. &
+    Only offer the ciphers supported according
+    to the standard for each version. \\
+    Servers unable to process large client hellos including key shares. &
+    Use of key share extension for all common groups. &
+    We stopped sending key shares for any group to maximize valid responses. \\
+
 \end{fulltable}
 
 \section{AI use}
@@ -406,10 +410,10 @@ responses and prior report of about 1\%: \todo{comparison}
     and formatting it in LaTeX \\
     Copilot Fusion (gpt-6-luna) & Assist with structuring and
     refactoring python code for analyzing scan results \\
-    GPT-6 Web UI & Assist with coding parts of the scanner
-    (mostly help with lack of knowledge of go, no line of code
-    was written or copied directly from AI) \\
-    \todo{tool} & \todo{use} \\
+    GPT-6 and Gemini Web UI & Used as smart documentation of Go and
+    the surrounding
+    libraries and standards, no code was written by or copy pasted from
+    AI output. \\
 \end{fulltable}
 
 \begin{thebibliography}{9}
@@ -419,7 +423,8 @@ responses and prior report of about 1\%: \todo{comparison}
     pp. 110--126. \url{https://doi.org/10.1007/978-3-031-28486-1_6}
     \bibitem{assignment} Empirical Security Analysis \& Engineering, WT2026/27,
     Assignment 1.
-    \bibitem{other} \todo{additional references, datasets, and tools}
+    \bibitem{utls} uTLS Go library,
+    https://github.com/refraction-networking/utls
 \end{thebibliography}
 
 \end{document}
