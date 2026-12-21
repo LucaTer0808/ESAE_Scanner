@@ -17,7 +17,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    
+
     results_path = REPO_ROOT / "result.csv"
     overview_cost_output_path = ANALYSIS_RESULTS_DIR / "overview_cost.csv"
     tls_versions_output_path = ANALYSIS_RESULTS_DIR / "tls_versions.csv"
@@ -31,14 +31,14 @@ def main() -> None:
     write_metrics(overview_cost_output_path, overview_cost_metrics)
     for metric, value, _ in overview_cost_metrics:
         print(f"{metric}: {value}")
-    print(f"\nWrote {overview_cost_output_path}")
+    print(f"\nWrote {overview_cost_output_path}\n\n")
 
     # Analyze TLS version metrics
     tls_version_metrics = analyze_tls_versions(rows)
     write_metrics(tls_versions_output_path, tls_version_metrics)
     for metric, value, _ in tls_version_metrics:
         print(f"{metric}: {value}")
-    print(f"\nWrote {tls_versions_output_path}")
+    print(f"\nWrote {tls_versions_output_path}\n\n")
 
 
 if __name__ == "__main__":
