@@ -7,6 +7,7 @@ from measurement_analysis.task_3_2 import analyze as analyze_tls_versions
 from measurement_analysis.task_3_3 import analyze as analyze_preferences
 from measurement_analysis.task_3_4 import analyze as analyze_popular_parameters
 from measurement_analysis.task_3_4 import write_rankings
+from measurement_analysis.task_3_5 import analyze as analyze_deprecated_suites
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ANALYSIS_RESULTS_DIR = REPO_ROOT / "analysis_results"
@@ -28,6 +29,9 @@ def main() -> None:
     popular_parameters_output_path = ANALYSIS_RESULTS_DIR / "popular_parameters.csv"
     popular_parameters_summary_path = (
         ANALYSIS_RESULTS_DIR / "popular_parameters_summary.csv"
+    )
+    deprecated_suites_output_path = (
+        ANALYSIS_RESULTS_DIR / "deprecated_cipher_suites.csv"
     )
 
     rows = read_results(results_path)
@@ -63,6 +67,14 @@ def main() -> None:
         print(f"{metric}: {value}")
     print(f"\nWrote {popular_parameters_output_path}")
     print(f"Wrote {popular_parameters_summary_path}\n____________________________________\n")
+
+    # Analyze deprecated cipher suites
+    deprecated_suite_metrics = analyze_deprecated_suites(rows)
+    write_metrics(deprecated_suites_output_path, deprecated_suite_metrics)
+    for metric, value, _ in deprecated_suite_metrics:
+        print(f"{metric}: {value}")
+    print(f"\nWrote {deprecated_suites_output_path}\n____________________________________\n")
+
 
 if __name__ == "__main__":
     main()
