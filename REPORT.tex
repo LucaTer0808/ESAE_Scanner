@@ -14,6 +14,8 @@
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{xurl}
+\usepackage{listings}
+\usepackage{makecell}
 \usepackage[hidelinks]{hyperref}
 
 % ---------- Layout ----------
@@ -170,46 +172,42 @@ file at the path provided by the user. \\
 Throughout the whole analysis process rate-limiting is applied globally and
 per IP, with the limits set by the input arguments. The default is a rate limit
 of 2 CHs per second per IP and 100 CHs per second globally as per the assignment
-specifications.
+specifications. Each IP-scoped rate limit is enforced by a rate limiter object
+which is cleaned up by the cleanup worker once the limit is not needed anymore.
 
 \subsection{Deviations from DissecTLS}
-
-\begin{itemize}
-    \item Implemented properties: \todo{list}
-    \item Omitted properties/optional features: \todo{list}
-    \item Differences in probes, scheduling, classification, or output:
-        \todo{list}
-\end{itemize}
+The obvious deviation from the DissecTLS workflow is the scope of our analysis.
+As mentioned in the introduction, a smaller scope of analysis was chosen
+here. Furthermore, we did not in any way minimize the amount of
+CHs per target as was done in the paper. \\
+A deviation in the
+analysis methodology was the recognition of the supported group
+extension if sent by the server. The analysis in the paper did use the values
+in the extension, as their architecture already handled extensions due to the
+extent of their analysis. Our scanner does not have such functionality, thus
+we ignored any supported group extension content.
 
 \section{Validation}
-
-Task 2 validation completed on locally run servers.
-
-\begin{fulltable}{YYYY}
-    Test case & Configured ground truth & Scanner result & Match/notes \\
-    \midrule
-    TLS versions & \todo{configuration} & \todo{result} & \todo{notes} \\
-    Cipher suites and preference & \todo{configuration} &
-    \todo{result} & \todo{notes} \\
-    TLS 1.3 groups and preference & \todo{configuration} &
-    \todo{result} & \todo{notes} \\
-    Unsupported-parameter behavior & \todo{configuration} &
-    \todo{result} & \todo{notes} \\
-    ClientHello count/packet capture & \todo{expected} &
-    \todo{observed} & \todo{capture method} \\
-    Other & \todo{configuration} & \todo{result} & \todo{notes} \\
-\end{fulltable}
-
+The validation was done on a local nginx instance configured with the default
+configuration shipped with nginx/1.30.6. The TLS configuration done on top of
+the default was the following:
 \begin{itemize}
-    \item Server setup/configurations: \todo{details}
-    \item Validation commands: \todo{commands}
-    \item Problems/fixes: \todo{details or none}
+        \item TLS versions: \verb|1.2, 1.3|
+    \item Cipher suites for TLS1.2:      \\
+        \verb|TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384|
+    \item Cipher suites for TLS1.3:      \\
+        \verb|TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256|
+    \item Curves for TLS1.3:
+        \verb|X25519,secp256r1,secp384r1|
 \end{itemize}
+Other behavior like error handling and SCSV support resulted from the default
+configuration of OpenSSL/3.6.5. Our scanner did successfully scan all
+the settings made including the unsupported TLS versions. The preference
+setting for the ciphers and groups was toggled on and off, with the
+scanner recognizing the correct value each time. The CH count was 37
+which was confirmed using a packet capture done using tcpdump/4.99.7.
 
 \section{Measurement}
-
-\subsection{Assignment requirements checklist}
-
 \begin{itemize}[label=$\square$]
     \item VM: \url{esae.teaching.internet-transparency.org};
         booked day: 19.12.2026
@@ -406,7 +404,11 @@ responses and prior report of about 1\%: \todo{comparison}
     \midrule
     Copilot Fusion (gpt-6-luna) & Assist with structuring the report
     and formatting it in LaTeX \\
-    Copilot Fusion (gpt-6-luna) & Assist with structuring and refactoring python code for analyzing scan results \\
+    Copilot Fusion (gpt-6-luna) & Assist with structuring and
+    refactoring python code for analyzing scan results \\
+    GPT-6 Web UI & Assist with coding parts of the scanner
+    (mostly help with lack of knowledge of go, no line of code
+    was written or copied directly from AI) \\
     \todo{tool} & \todo{use} \\
 \end{fulltable}
 
