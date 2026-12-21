@@ -4,6 +4,7 @@ from pathlib import Path
 from measurement_analysis.common import read_blocklist, read_results, read_targets, write_metrics
 from measurement_analysis.task_3_1 import analyze as analyze_overview_cost
 from measurement_analysis.task_3_2 import analyze as analyze_tls_versions
+from measurement_analysis.task_3_3 import analyze as analyze_preferences
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ANALYSIS_RESULTS_DIR = REPO_ROOT / "analysis_results"
@@ -21,6 +22,7 @@ def main() -> None:
     results_path = REPO_ROOT / "result.csv"
     overview_cost_output_path = ANALYSIS_RESULTS_DIR / "overview_cost.csv"
     tls_versions_output_path = ANALYSIS_RESULTS_DIR / "tls_versions.csv"
+    preferences_output_path = ANALYSIS_RESULTS_DIR / "preferences.csv"
 
     rows = read_results(results_path)
     targets = read_targets(args.targets)
@@ -31,14 +33,21 @@ def main() -> None:
     write_metrics(overview_cost_output_path, overview_cost_metrics)
     for metric, value, _ in overview_cost_metrics:
         print(f"{metric}: {value}")
-    print(f"\nWrote {overview_cost_output_path}\n\n")
+    print(f"\nWrote {overview_cost_output_path}\n____________________________________\n")
 
     # Analyze TLS version metrics
     tls_version_metrics = analyze_tls_versions(rows)
     write_metrics(tls_versions_output_path, tls_version_metrics)
     for metric, value, _ in tls_version_metrics:
         print(f"{metric}: {value}")
-    print(f"\nWrote {tls_versions_output_path}\n\n")
+    print(f"\nWrote {tls_versions_output_path}\n____________________________________\n")
+
+    # Analyze preference metrics
+    preference_metrics = analyze_preferences(rows)
+    write_metrics(preferences_output_path, preference_metrics)
+    for metric, value, _ in preference_metrics:
+        print(f"{metric}: {value}")
+    print(f"\nWrote {preferences_output_path}\n____________________________________\n")
 
 
 if __name__ == "__main__":
