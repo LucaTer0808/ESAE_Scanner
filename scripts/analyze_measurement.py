@@ -5,6 +5,8 @@ from measurement_analysis.common import read_blocklist, read_results, read_targe
 from measurement_analysis.task_3_1 import analyze as analyze_overview_cost
 from measurement_analysis.task_3_2 import analyze as analyze_tls_versions
 from measurement_analysis.task_3_3 import analyze as analyze_preferences
+from measurement_analysis.task_3_4 import analyze as analyze_popular_parameters
+from measurement_analysis.task_3_4 import write_rankings
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ANALYSIS_RESULTS_DIR = REPO_ROOT / "analysis_results"
@@ -23,6 +25,10 @@ def main() -> None:
     overview_cost_output_path = ANALYSIS_RESULTS_DIR / "overview_cost.csv"
     tls_versions_output_path = ANALYSIS_RESULTS_DIR / "tls_versions.csv"
     preferences_output_path = ANALYSIS_RESULTS_DIR / "preferences.csv"
+    popular_parameters_output_path = ANALYSIS_RESULTS_DIR / "popular_parameters.csv"
+    popular_parameters_summary_path = (
+        ANALYSIS_RESULTS_DIR / "popular_parameters_summary.csv"
+    )
 
     rows = read_results(results_path)
     targets = read_targets(args.targets)
@@ -49,6 +55,14 @@ def main() -> None:
         print(f"{metric}: {value}")
     print(f"\nWrote {preferences_output_path}\n____________________________________\n")
 
+    # Analyze popular parameters
+    rankings, ranking_summary = analyze_popular_parameters(rows)
+    write_rankings(popular_parameters_output_path, rankings)
+    write_metrics(popular_parameters_summary_path, ranking_summary)
+    for metric, value, _ in ranking_summary:
+        print(f"{metric}: {value}")
+    print(f"\nWrote {popular_parameters_output_path}")
+    print(f"Wrote {popular_parameters_summary_path}\n____________________________________\n")
 
 if __name__ == "__main__":
     main()
