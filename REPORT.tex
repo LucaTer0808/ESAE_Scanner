@@ -227,22 +227,31 @@ file together with the blocklist (-blocklist) keeping all other
 arguments at their default values.
 
 \section{Results}
-
-For each value, include the paper value, our value, denominator/definition,
-difference and explanation, and the script that computed our value.
+The following subsections compare our own measurements with the corresponding
+results of the given paper. Our data is based on the 1600 assigned targets for group 2. The analysis values
+are produced by the python script \verb|/scripts/analyze\_measurement.py| and collected in \path{analysis_results/}.
 
 \subsection{Overview and cost (Task 3.1; paper Table 3)}
 
-\begin{fulltable}{YRRYY}
-    Measure & Paper & This study & Difference\slash explanation & Script \\
+\begin{fulltable}{YRRY}
+    Measure & Paper & This study & Difference\slash explanation \\
     \midrule
-    Targets & 22,075 & \todo{count} & \todo{explain} & \todo{name} \\
-    Total ClientHellos & 530.6k & \todo{count} & \todo{explain} & \todo{name} \\
-    Average ClientHellos\slash target & 24.0 & \todo{value} &
-    \todo{explain} & \todo{name} \\
-    Not scanned\slash no output and reasons & \na & \todo{count\slash
-    reasons} & \todo{explain} & \todo{name} \\
+    Targets in assigned list / with output & 22075 & 1600 / 1600 &
+    20475 fewer assigned targets; none missing from the output \\
+    Targets with at least one CH & -- & 1478 (92.38\%) &
+    The other 122 targets have a CH count of zero \\
+    Blocklisted / missing from output & -- & 0 / 0 &
+    No assigned target matched the blocklist, all had an output row \\
+    Total ClientHellos & 530.6k & 71031 &
+    13.39\% of the paper's total from 7.25\% of its targets ($1600/22075$), 1.85 times as many CHs per target \\
+    Mean ClientHellos per assigned target & 24.0 & 44.39 &
+    Includes all 1600 targets, including zero-CH rows; +20.39 (+85\%),
+    probably due to our scanning implementation with non-minimized probe sequence \\
+    Mean ClientHellos per target with at least one CH & -- & 48.06 &
+    Conditional mean over 1478 targets with CH-Count $>0$ \\
 \end{fulltable}
+
+\caption{Overview and cost compared with Table 3 of the paper. A '\texttt{--}' means the paper does not report the value. All values computed with \path{task_3_1.py}.}
 
 \subsection{TLS versions (Task 3.2; paper Table 6)}
 
