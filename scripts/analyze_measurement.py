@@ -8,6 +8,8 @@ from measurement_analysis.task_3_3 import analyze as analyze_preferences
 from measurement_analysis.task_3_4 import analyze as analyze_popular_parameters
 from measurement_analysis.task_3_4 import write_rankings
 from measurement_analysis.task_3_5 import analyze as analyze_deprecated_suites
+from measurement_analysis.task_3_6 import analyze as analyze_configurations
+from measurement_analysis.task_3_6 import write_configurations
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ANALYSIS_RESULTS_DIR = REPO_ROOT / "analysis_results"
@@ -33,6 +35,8 @@ def main() -> None:
     deprecated_suites_output_path = (
         ANALYSIS_RESULTS_DIR / "deprecated_cipher_suites.csv"
     )
+    configurations_output_path = ANALYSIS_RESULTS_DIR / "configurations.csv"
+    configurations_summary_path = ANALYSIS_RESULTS_DIR / "configurations_summary.csv"
 
     rows = read_results(results_path)
     targets = read_targets(args.targets)
@@ -74,6 +78,15 @@ def main() -> None:
     for metric, value, _ in deprecated_suite_metrics:
         print(f"{metric}: {value}")
     print(f"\nWrote {deprecated_suites_output_path}\n____________________________________\n")
+
+    # Analyze configurations
+    configurations, configuration_summary = analyze_configurations(rows)
+    write_configurations(configurations_output_path, configurations)
+    write_metrics(configurations_summary_path, configuration_summary)
+    for metric, value, _ in configuration_summary:
+        print(f"{metric}: {value}")
+    print(f"\nWrote {configurations_output_path}")
+    print(f"Wrote {configurations_summary_path}\n____________________________________\n")
 
 
 if __name__ == "__main__":
