@@ -49,3 +49,6 @@ results.csv
 /ESAE_Scanner
 
 .junie/
+
+# Exclude generated analysis files
+/analysis_results/
