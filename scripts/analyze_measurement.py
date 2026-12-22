@@ -10,6 +10,8 @@ from measurement_analysis.task_3_4 import write_rankings
 from measurement_analysis.task_3_5 import analyze as analyze_deprecated_suites
 from measurement_analysis.task_3_6 import analyze as analyze_configurations
 from measurement_analysis.task_3_6 import write_configurations
+from measurement_analysis.task_3_7 import analyze as analyze_consistency
+from measurement_analysis.task_3_7 import write_differences
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ANALYSIS_RESULTS_DIR = REPO_ROOT / "analysis_results"
@@ -37,6 +39,8 @@ def main() -> None:
     )
     configurations_output_path = ANALYSIS_RESULTS_DIR / "configurations.csv"
     configurations_summary_path = ANALYSIS_RESULTS_DIR / "configurations_summary.csv"
+    consistency_summary_path = ANALYSIS_RESULTS_DIR / "consistency_summary.csv"
+    consistency_differences_path = ANALYSIS_RESULTS_DIR / "consistency_differences.csv"
 
     rows = read_results(results_path)
     targets = read_targets(args.targets)
@@ -87,6 +91,18 @@ def main() -> None:
         print(f"{metric}: {value}")
     print(f"\nWrote {configurations_output_path}")
     print(f"Wrote {configurations_summary_path}\n____________________________________\n")
+
+    # Analyze repeated scan consistency
+    second_run_rows = read_results(REPO_ROOT / "results_second_run.csv")
+    consistency_summary, consistency_differences = analyze_consistency(
+        rows, second_run_rows
+    )
+    write_metrics(consistency_summary_path, consistency_summary)
+    write_differences(consistency_differences_path, consistency_differences)
+    for metric, value, _ in consistency_summary:
+        print(f"{metric}: {value}")
+    print(f"\nWrote {consistency_summary_path}")
+    print(f"Wrote {consistency_differences_path}\n____________________________________\n")
 
 
 if __name__ == "__main__":
