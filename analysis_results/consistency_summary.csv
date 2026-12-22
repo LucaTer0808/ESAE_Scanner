@@ -1,0 +1,13 @@
+metric,value,definition
+first_run_targets,1600,Targets in first run
+second_run_targets,100,Targets in repeated run
+targets_compared,100,Targets in both runs
+targets_not_repeated,1500,First-run targets not repeated
+repeat_targets_not_in_first_run,0,Repeated targets missing from first run
+targets_with_any_field_difference,9,Targets with any changed field
+targets_with_measured_result_difference,0,Targets with changed TLS result or property
+targets_with_analysis_error_difference,9,Targets with changed analysis-error text
+targets_with_error_reason_difference,0,Targets with changed error category
+targets_with_only_analysis_error_differences,9,Targets with only error-text changes
+targets_with_clienthello_count_difference,0,Targets with changed CH count
+changed_csv_fields,1,Distinct fields that changed
