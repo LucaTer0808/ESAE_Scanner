@@ -423,6 +423,14 @@ All values computed with \path{task_3_6.py}.}
     \item Ethical considerations and safeguards actually used: \todo{list}
 \end{itemize}
 
+\subsection{Overview and cost}
+
+As stated in the table in 5.1, our scanner sent 71031 ClientHellos to the 1600 assigned targets, which is 13.39\% of the total ClientHellos sent in the paper. 
+The mean ClientHellos per target was 44.39, which is 85\% higher than the mean of 24.0 reported in the paper. 
+This is probably due to our scanner not minimizing the probe sequence, resulting in a higher probe count. 
+Additionally, we had 122 targets (7.63\%) with zero ClientHellos and 124 targets (7.75\%) where an error occurred for all four TLS probes. 
+However, we were able to obtain output coverage for all 1600 targets, with no blocklisted targets.
+
 \section{Problems and solutions}
 The table lists the problems we encountered during the implementation of our
 scanner including the cause and the mitigation we applied to proceed
