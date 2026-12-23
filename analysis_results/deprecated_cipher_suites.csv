@@ -1,0 +1,13 @@
+metric,value,definition
+successfully_scanned_targets,1476,Targets with a non-error TLS result
+targets_with_incomplete_cipher_analysis,3,Incomplete analysis for a supported version
+null_targets,0,Targets with a null suite
+null_percent,0.00,Share of scanned targets
+export_targets,0,Targets with a export suite
+export_percent,0.00,Share of scanned targets
+anonymous_targets,0,Targets with a anonymous suite
+anonymous_percent,0.00,Share of scanned targets
+rc4_targets,5,Targets with a rc4 suite
+rc4_percent,0.34,Share of scanned targets
+any_targets,5,Targets with a any suite
+any_percent,0.34,Share of scanned targets

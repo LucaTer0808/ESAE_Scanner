@@ -51,8 +51,9 @@
 \begin{tabularx}{\textwidth}{@{}lY@{}}
     \textbf{Group:} & 2 \\
     \textbf{Measurement date:} & 19.12.2026 \\
-    \textbf{Scanner revision:} & \todo{commit hash} \\
-    \textbf{Analysis scripts/revision:} & \todo{scripts and commit hash} \\
+    \textbf{Scanner revision:} & 3eb90faa228a4f5ab6293fd80e06c22cf4c1e999 \\
+    \textbf{Analysis scripts/revision:} & analyze\_measurement.py,
+    c2b970c27a21bfbded7ac3c28ae70512906322c3 \\
 \end{tabularx}
 
 \section{Introduction and research questions}
@@ -227,151 +228,192 @@ file together with the blocklist (-blocklist) keeping all other
 arguments at their default values.
 
 \section{Results}
-
-For each value, include the paper value, our value, denominator/definition,
-difference and explanation, and the script that computed our value.
+The following subsections compare our own measurements with the corresponding
+results of the given paper. Our data is based on the 1600 assigned
+targets for group 2. The analysis values
+are produced by the python script
+\verb|/scripts/analyze\_measurement.py| and collected in
+\path{analysis_results/}.
 
 \subsection{Overview and cost (Task 3.1; paper Table 3)}
 
-\begin{fulltable}{YRRYY}
-    Measure & Paper & This study & Difference\slash explanation & Script \\
+\begin{fulltable}{YRRY}
+    Measure & Paper & This study & Metric \\
     \midrule
-    Targets & 22,075 & \todo{count} & \todo{explain} & \todo{name} \\
-    Total ClientHellos & 530.6k & \todo{count} & \todo{explain} & \todo{name} \\
-    Average ClientHellos\slash target & 24.0 & \todo{value} &
-    \todo{explain} & \todo{name} \\
-    Not scanned\slash no output and reasons & \na & \todo{count\slash
-    reasons} & \todo{explain} & \todo{name} \\
+    Targets in assigned list / with output & 22075 & 1600 / 1600 &
+    Assigned targets / output rows \\
+    Targets with at least one CH & -- & 1478 (92.38\%) &
+    Share of assigned targets with at least one CH \\
+    Targets with zero CH & -- & 122 (7.63\%) &
+    Assigned targets with no recorded ClientHello \\
+    Blocklisted / missing from output & -- & 0 / 0 &
+    Targets blocklisted / without an output row \\
+    Total ClientHellos & 530.6k & 71031 &
+    Sum of ClientHellos across targets \\
+    Mean ClientHellos per assigned target & 24.0 & 44.39 &
+    Total ClientHellos divided by 1600 assigned targets \\
+    Mean ClientHellos per target with at least one CH & -- & 48.06 &
+    Mean over 1478 targets with CH count $>0$ \\
 \end{fulltable}
+
+\caption{Overview and cost compared with Table 3 of the paper. A
+    '\texttt{--}' means the paper does not report the value. All values
+computed with \path{task_3_1.py}.}
 
 \subsection{TLS versions (Task 3.2; paper Table 6)}
 
-\begin{fulltable}{llRRYY}
-    Version & Outcome & Paper & This study & Difference\slash
-    explanation & Script \\
+\begin{fulltable}{llRR}
+    Version & Outcome & Paper & This study \\
     \midrule
-    TLS 1.0 & Success & 62.83\% & \todo{value} & \todo{explain} & \todo{name} \\
-    & Abort & 37.61\% & \todo{value} & \todo{explain} & \todo{name} \\
-    & Downgrade & 0.02\% & \todo{value} & \todo{explain} & \todo{name} \\
+    TLS 1.0 & Success & 62.83\% & 387 (26.22\%) \\
+    & Abort & 37.61\% & 1089 (73.78\%) \\
+    & Downgrade & 0.02\% & 0 (0.00\%) \\
     \addlinespace
-    TLS 1.1 & Success & 65.24\% & \todo{value} & \todo{explain} & \todo{name} \\
-    & Abort & 35.03\% & \todo{value} & \todo{explain} & \todo{name} \\
-    & Downgrade & 0.21\% & \todo{value} & \todo{explain} & \todo{name} \\
+    TLS 1.1 & Success & 65.24\% & 415 (28.12\%) \\
+    & Abort & 35.03\% & 1061 (71.88\%) \\
+    & Downgrade & 0.21\% & 0 (0.00\%) \\
     \addlinespace
-    TLS 1.2 & Success & 99.57\% & \todo{value} & \todo{explain} & \todo{name} \\
-    & Abort & 0.32\% & \todo{value} & \todo{explain} & \todo{name} \\
-    & Downgrade & 0.15\% & \todo{value} & \todo{explain} & \todo{name} \\
+    TLS 1.2 & Success & 99.57\% & 1338 (90.65\%) \\
+    & Abort & 0.32\% & 138 (9.35\%) \\
+    & Downgrade & 0.15\% & 0 (0.00\%) \\
     \addlinespace
-    TLS 1.3 & Success & 74.57\% & \todo{value} & \todo{explain} & \todo{name} \\
-    & Abort & 0.00\% & \todo{value} & \todo{explain} & \todo{name} \\
-    & Downgrade & 25.90\% & \todo{value} & \todo{explain} & \todo{name} \\
+    TLS 1.3 & Success & 74.57\% & 1282 (86.86\%) \\
+    & Abort & 0.00\% & 18 (1.22\%) \\
+    & Downgrade & 25.90\% & 176 (11.92\%) \\
 \end{fulltable}
 
-Denominator/treatment of unreachable and indeterminate targets:
-\todo{definition}
+\caption{TLS versions compared with Table 6 of the paper. Percentages
+    use 1476 classifiable outputs per version. 124 targets (7.75\% of
+    1600) had an error for each version. All values computed with
+\path{task_3_2.py}.}
 
 \subsection{Preferences (Task 3.3; paper Table 8)}
 
-\begin{fulltable}{>{\hsize=1.5\hsize}Y
-        >{\hsize=.95\hsize}R >{\hsize=.85\hsize}R
-        >{\hsize=.95\hsize}R >{\hsize=.85\hsize}R
-    >{\hsize=.9\hsize}Y}
-    Parameter & Paper determined & Paper client \% & This determined
-    & This client \% & Script \\
+\begin{fulltable}{YRRRRY}
+    Parameter & Paper determined & Paper \% & This study determined
+    & This study \% & Metric \\
     \midrule
-    Cipher suites & 2,334,678 & 4.63\% & \todo{count} &
-    \todo{percent} & \todo{name} \\
-    Groups, without key share & 2,125,081 & 5.58\% & \todo{count} &
-    \todo{percent} & \todo{name} \\
-    Groups, with key share (optional) & 1,661,825 & 28.60\% &
-    \todo{count\slash\na} & \todo{percent\slash\na} & \todo{name} \\
-    Other implemented optional part & \todo{value\slash\na} &
-    \todo{value\slash\na} & \todo{value\slash\na} &
-    \todo{value\slash\na} & \todo{name} \\
+    Cipher suites & 2334678 & 4.63\% & 3412 & 41.56\% &
+    Target version results. Share where the server follows the clients order \\
+    Groups, without key share & 2125081 & 5.58\% & 1276 & 8.86\% &
+    TLS 1.3 results. Share where the server follows the clients order \\
+    SCSV downgrade protection & 2101497 & 98.68\% & 1111 & 98.02\% &
+    Determinate results. Share of servers with protection \\
 \end{fulltable}
 
-Difference/denominator notes: \todo{notes}
+\caption{Preferences compared with Table 8 of the paper. Cipher
+    results are per target and TLS version, while groups and SCSV are per
+target. All values computed with \path{task_3_3.py}.}
 
 \subsection{Popular parameters (Task 3.4; paper Table 7)}
-
-Dowdall rule: rank $i$ receives score $1/i$; sum scores across target priority
-lists and rank by descending total. Treatment of client-preference sets, ties,
-partial results, and TLS versions: \todo{definition}
 
 \begin{fulltable}{r
         >{\hsize=1.3\hsize}Y >{\hsize=.8\hsize}Y
     >{\hsize=1.1\hsize}Y >{\hsize=.8\hsize}Y}
-    Rank & Paper cipher suite & Our cipher suite & Paper group & Our group \\
+    Rank & Paper cipher suite & This cipher suite & Paper group & This group \\
     \midrule
-    1 & \path{aes_256_gcm_sha384} & \todo{value} & \path{x25519} &
-    \todo{value} \\
-    2 & \path{chacha20_poly1305_sha256} & \todo{value} &
-    \path{secp256r1} & \todo{value} \\
-    3 & \path{aes_128_gcm_sha256} & \todo{value} & \path{secp384r1} &
-    \todo{value} \\
-    4 & \path{ecdhe_rsa_with_aes_128_gcm_sha256} & \todo{value} &
-    \path{secp521r1} & \todo{value} \\
-    5 & \path{ecdhe_rsa_with_aes_256_gcm_sha384} & \todo{value} &
-    \path{x448} & \todo{value} \\
+    1 & \path{aes_256_gcm_sha384} & \path{TLS_AES_128_GCM_SHA256} &
+    \path{x25519} & \path{X25519MLKEM768} \\
+    2 & \path{chacha20_poly1305_sha256} & \path{TLS_AES_256_GCM_SHA384} &
+    \path{secp256r1} & \path{x25519} \\
+    3 & \path{aes_128_gcm_sha256} &
+    \path{TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA} & \path{secp384r1} &
+    \path{secp256r1} \\
+    4 & \path{ecdhe_rsa_with_aes_128_gcm_sha256} &
+    \path{TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256} & \path{secp521r1} &
+    \path{X25519Kyber768Draft00} \\
+    5 & \path{ecdhe_rsa_with_aes_256_gcm_sha384} &
+    \path{TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384} & \path{x448} &
+    \path{secp384r1} \\
     6 & \path{ecdhe_ecdsa_with_chacha20_poly1305_sha256} &
-    \todo{value} & \path{brainpoolP512r1} & \todo{value} \\
-    7 & \path{ecdhe_ecdsa_with_aes_128_gcm_sha256} & \todo{value} &
-    \path{brainpoolP384r1} & \todo{value} \\
-    8 & \path{ecdhe_rsa_with_aes_256_cbc_sha384} & \todo{value} &
-    \path{secp256k1} & \todo{value} \\
-    9 & \path{ecdhe_rsa_with_aes_128_cbc_sha256} & \todo{value} &
-    \path{brainpoolP256r1} & \todo{value} \\
-    10 & \path{ecdhe_ecdsa_with_aes_128_cbc_sha} & \todo{value} &
-    \path{sect571r1} & \todo{value} \\
+    \path{TLS_CHACHA20_POLY1305_SHA256} & \path{brainpoolP512r1} &
+    \path{secp521r1} \\
+    7 & \path{ecdhe_ecdsa_with_aes_128_gcm_sha256} &
+    \path{TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA} &
+    \path{brainpoolP384r1} & \path{x448} \\
+    8 & \path{ecdhe_rsa_with_aes_256_cbc_sha384} &
+    \path{TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256} &
+    \path{secp256k1} & \path{ffdhe2048} \\
+    9 & \path{ecdhe_rsa_with_aes_128_cbc_sha256} &
+    \path{TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA} &
+    \path{brainpoolP256r1} & \path{ffdhe3072} \\
+    10 & \path{ecdhe_ecdsa_with_aes_128_cbc_sha} &
+    \path{TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384} &
+    \path{sect571r1} & \path{SecP256r1MLKEM768} \\
     \midrule
-    \multicolumn{1}{l}{Distinct} & 152 & \todo{count} & 45 & \todo{count} \\
+    \multicolumn{1}{l}{Distinct} & 152 & 85 & 45 & 33 \\
 \end{fulltable}
 
-Change since 2022/interpretation: \todo{summary}
-
-Analysis script: \todo{name}
+\caption{Popular parameters compared with Table 7 of the paper.
+    Dowdall score: sum of $1/\mathrm{rank}$ over all target lists. Lists
+    of all TLS versions are merged from 1.3 to 1.0, with repeated suites
+    counted once. Unordered and incomplete lists are excluded and ties
+are sorted alphabetically. Values computed with \path{task_3_4.py}.}
 
 \subsection{Deprecated cipher suites (Task 3.5; paper Table 9)}
 
-\begin{fulltable}{YRRRRY}
-    Category & Paper targets & Paper \% & Our targets & Our \% & Script \\
+\begin{fulltable}{YRRRR}
+    Category & Paper targets & Paper \% & This study targets & This study \% \\
     \midrule
-    Null & 376 & 0.02\% & \todo{count} & \todo{percent} & \todo{name} \\
-    Export & 1,403 & 0.06\% & \todo{count} & \todo{percent} & \todo{name} \\
-    Anonymous & 1,606 & 0.07\% & \todo{count} & \todo{percent} & \todo{name} \\
-    RC4 & 36,281 & 1.56\% & \todo{count} & \todo{percent} & \todo{name} \\
-    Any & 36,694 & 1.58\% & \todo{count} & \todo{percent} & \todo{name} \\
+    Null & 376 & 0.02\% & 0 & 0.00\% \\
+    Export & 1403 & 0.06\% & 0 & 0.00\% \\
+    Anonymous & 1606 & 0.07\% & 0 & 0.00\% \\
+    RC4 & 36281 & 1.56\% & 5 & 0.34\% \\
+    Any & 36694 & 1.58\% & 5 & 0.34\% \\
 \end{fulltable}
 
-Category mapping, denominator, and difference explanation: \todo{details}
+\caption{Deprecated cipher suites compared with Table 9 of the paper.
+    Each target is counted once per category. Percentages use 1476
+    targets with at least one non-error TLS result. 3 targets had
+incomplete cipher analysis. All values computed with \path{task_3_5.py}.}
 
 \subsection{Configurations (Task 3.6)}
 
-\begin{fulltable}{YYYY}
-    Measure & Paper & This study & Script \\
+\begin{fulltable}{YYRY}
+    Measure & Paper & This study & Description \\
     \midrule
-    Distinct configurations & 3,450 (Table 3) & \todo{count} & \todo{name} \\
-    Most common configuration(s) & \todo{value\slash\na} &
-    \todo{value} & \todo{name} \\
+    Distinct signatures & 3450 (Table 3) &
+    471 (461 complete, 10 partial) &
+    Unique signatures of TLS outcomes and ordered cipher/group parameters \\
+    Targets with complete analysis & - & 1336 of 1476 (90.51\%) &
+    All measured configuration fields available \\
+    Targets with incomplete analysis & - & 140 of 1476 (9.49\%) &
+    At least one configuration field incomplete \\
+    Most common complete configuration & - &
+    156 (11.68\% of 1336 complete targets) &
+    TLS 1.0/1.1 abort; TLS 1.2/1.3 success \\
+    Next most common complete configuration & - &
+    128 (9.58\% of 1336 complete targets) &
+    All four versions succeed \\
 \end{fulltable}
 
-Configuration key/incomplete-result handling: \todo{definition}
+\caption{Configurations compared with Table 3 of the paper. A
+    signature groups targets with the same measured TLS-version outcomes,
+    cipher-suite lists and preferences, and TLS 1.3 group lists and
+    preferences. Complete and incomplete target percentages use 1476
+    successfully scanned targets. Calculation for most common
+    configuration uses the 1336 complete targets. The paper does not
+    report its most common configuration. \texttt{-} means not reported.
+All values computed with \path{task_3_6.py}.}
 
 \subsection{Consistency (Task 3.7)}
 
-\begin{fulltable}{YYY}
-    Measure & Result & Script \\
+\begin{fulltable}{YRY}
+    Measure & Paper Section 6 & This study \\
     \midrule
-    Targets repeated & 100 & \todo{name} \\
-    Targets with differing results & \todo{count} & \todo{name} \\
-    Difference rate & \todo{rate} & \todo{name} \\
-    Fields that differed & \todo{fields} & \todo{name} \\
+    Repeated targets & - & 100 \\
+    Inconsistent servers reported & About 1\% & - \\
+    Targets with any raw field difference & - & 9 (9\%) \\
+    Targets with TLS or configuration differences & - & 0 (0\%) \\
+    Targets with changed analysis-error text & - & 9 (9\%) \\
+    Targets with changed CH count & - & 0 (0\%) \\
 \end{fulltable}
 
-Target selection/comparison rule: \todo{definition}
-
-Comparison with Section 6, including the paper's discussion of inconsistent
-responses and prior report of about 1\%: \todo{comparison}
+\caption{Consistency compared with Section 6 of the paper. The nine
+    raw differences were TLS 1.3 group-analysis timeout messages. All
+    nine timed out in both runs, with no changed TLS results,
+    configurations, error reasons or CH counts. All values computed with
+\path{task_3_7.py}.}
 
 \section{Discussion}
 
@@ -414,6 +456,7 @@ small scale tests of the scanner during the implementation process.
     the surrounding
     libraries and standards, no code was written by or copy pasted from
     AI output. \\
+    Claude Fable 5.2 & Transfer results CSV data into LaTeX tables \\
 \end{fulltable}
 
 \begin{thebibliography}{9}

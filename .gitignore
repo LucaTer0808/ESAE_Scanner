@@ -49,3 +49,6 @@ results.csv
 /ESAE_Scanner
 
 .junie/
+
+# Decided to push them to the repo for now to work with identical analysis results across, original idea: Exclude generated analysis files
+# /analysis_results/

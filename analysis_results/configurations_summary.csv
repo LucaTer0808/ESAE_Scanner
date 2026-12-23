@@ -1,0 +1,11 @@
+metric,value,definition
+successfully_scanned_targets,1476,Targets with a non-error TLS result
+targets_with_incomplete_configuration,140,Targets with partial analysis
+targets_with_complete_configuration,1336,Targets with complete analysis
+distinct_configurations,471,Unique observed configurations
+distinct_complete_configurations,461,Unique complete configurations
+distinct_incomplete_configurations,10,Unique partial configurations
+most_common_configuration_targets,156,Targets in the top configuration
+most_common_configuration_percent,10.57,Top configuration share
+most_common_complete_configuration_targets,156,Targets in the top complete configuration
+most_common_complete_configuration_percent,11.68,Top complete configuration share

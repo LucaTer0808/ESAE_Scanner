@@ -25,5 +25,22 @@ Scans IPv4 hosts from a headerless CSV (`IP,domain`); the blocklist is plain tex
 | `-handshake-timeout` | `10` | TLS ServerHello timeout in seconds. |
 | `-max-retries` | `3` | Maximum attempts per request, including the first. |
 
+## Evaluation and analysis scripts
+
+### Usage
+
+Requires Python 3. Run from the repository root:
+
+```sh
+python3 scripts/analyze_measurement.py \
+  --targets group-2.csv \
+  --blocklist blocklist.txt
+```
+
+| Argument      | Description                      |
+|---------------|----------------------------------|
+| `--targets`   | CSV file with the scan targets   |
+| `--blocklist` | Blocklist file used for the scan |
+
 ## Authors
 Jonas Pollpeter, Jakub Kovarik, Luca Nicolas Terfehr

@@ -1,0 +1,21 @@
+metric,value,definition
+targets_with_results,1600,"Unique (IPv4, domain) rows in the results CSV."
+targets_with_at_least_one_CH,1478,Targets with CH Count > 0.
+targets_with_zero_CH,122,Targets with CH Count = 0.
+targets_error_for_all_TLS_versions,124,All four TLS version results equal 'error'; this can overlap with either CH-count category.
+total_CHs,71031,Sum of CH count across result rows.
+mean_CHs_per_target_with_results,44.39,"Total ClientHellos divided by targets with results, including zero-CH rows."
+mean_CHs_per_target_with_at_least_one_CH,48.06,Mean among targets with CH Count > 0.
+targets_in_assigned_input,1600,Unique targets in the assigned --targets CSV.
+assigned_targets_matching_blocklist,0,Assigned targets excluded by the blocklist.
+assigned_targets_eligible_for_scan,1600,Assigned targets not matching the blocklist.
+eligible_targets_with_results,1600,Eligible assigned targets present in the results CSV.
+eligible_targets_with_at_least_one_CH,1478,Eligible assigned targets with CH Count > 0; these were actively probed.
+eligible_targets_with_zero_CH,122,Eligible assigned targets with a results row but CH Count = 0.
+eligible_targets_error_for_all_TLS_versions,124,Eligible targets whose four TLS version results are all 'error'.
+eligible_targets_without_results,0,Eligible assigned targets absent from the results CSV; cause requires run records or logs.
+blocklisted_targets_with_results,0,Blocklisted assigned targets that appear in results.
+blocklisted_targets_with_at_least_one_CH,0,Blocklisted assigned targets in results with CH Count > 0.
+assigned_targets_without_results,0,"Assigned targets absent from results, including blocklisted targets."
+results_not_in_assigned_input,0,"Results whose (IPv4, domain) pair is not in the assigned input."
+mean_CHs_per_eligible_assigned_target,44.39,"ClientHellos for eligible assigned targets divided by all eligible assigned targets, including targets with no results."
