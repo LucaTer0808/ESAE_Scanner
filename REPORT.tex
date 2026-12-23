@@ -435,6 +435,13 @@ While the paper states 0.32\% aborts in TLS 1.2, we measured a significantly hig
 As to be expected with wider TLS 1.3 deployment, the TLS 1.3 sucess rate increased by 12.29\% compared to the paper.
 We could not find downgrades for TLS 1.0 to 1.2. Every target accepting an older version also accepted all newer ones up to TLS 1.2.
 
+\subsection{Preferences}
+We found a significantly higher client-preference rate for cipher suites than the paper, with 41.56\% of targets following the ClientHello order compared to 4.63\% in the paper.
+Possible explanations for this difference are a different target set and size, a different measurement date and a different scanner preference-detection method.
+The SCSV downgrade protection decreased slightly by 0.66 percentage points to 98.02\% compared to the papers 98.68\%.
+This difference should be interpreted with caution, as our SCSV measurement was based on 1111 determinate results compared to 2101497 in the paper.
+Our measurements may support a similar SCSV implementation trend as the paper, but we cannot draw meaningful conclusions from this comparison due to the small sample size.
+
 \section{Problems and solutions}
 The table lists the problems we encountered during the implementation of our
 scanner including the cause and the mitigation we applied to proceed
