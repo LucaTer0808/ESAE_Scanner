@@ -417,6 +417,83 @@ All values computed with \protect\path{task_3_6.py}.}
 
 \section{Discussion}
 
+\subsection{Overview and cost}
+
+As stated in the table in 5.1, our scanner sent 71031 ClientHellos to
+the 1600 assigned targets, which is 13.39\% of the total ClientHellos
+sent in the paper.
+The mean ClientHellos per target was 44.39, which is 85\% higher than
+the mean of 24.0 reported in the paper.
+This is probably due to our scanner not minimizing the probe
+sequence, resulting in a higher probe count.
+Additionally, we had 122 targets (7.63\%) with zero ClientHellos and
+124 targets (7.75\%) where an error occurred for all four TLS probes.
+However, we were able to obtain output coverage for all 1600 targets,
+with no blocklisted targets.
+
+\subsection{TLS versions}
+
+The table in 5.2 shows, that in comparison, TLS 1.0 and 1.1 support
+(connections with success outcome) is less than half that in the
+paper, likely due to their deprecation and the paper being published in 2023.
+Furthermore, the different target set may also cause these different results.
+While the paper states 0.32\% aborts in TLS 1.2, we measured a
+significantly higher value of 9.35\%. In TLS 1.3 our results vary as
+well. We found 18 connections aborting TLS 1.3, whereas the paper
+measured 0\% of connections aborting TLS 1.3. These 18 targets
+rejected every version. We did not further verify the cause of this.
+As to be expected with wider TLS 1.3 deployment, the TLS 1.3 success
+rate increased by 12.29\% compared to the paper.
+We could not find downgrades for TLS 1.0 to 1.2. Every target
+accepting an older version also accepted all newer ones up to TLS 1.2.
+
+\subsection{Preferences}
+
+We found a significantly higher client-preference rate for cipher
+suites than the paper, with 41.56\% of targets following the
+ClientHello order compared to 4.63\% in the paper.
+Possible explanations for this difference are a different target set
+and size, a different measurement date and a different scanner
+preference-detection method.
+The SCSV downgrade protection decreased slightly by 0.66 percentage
+points to 98.02\% compared to the papers 98.68\%.
+This difference should be interpreted with caution, as our SCSV
+measurement was based on 1111 determinate results compared to 2101497
+in the paper.
+Our measurements may support a similar SCSV implementation trend as
+the paper, but we cannot draw meaningful conclusions from this
+comparison due to the small sample size.
+
+\subsection{Popular parameters}
+
+To have comparable results with the paper, we used the same
+methodology as the paper to rank the cipher suites and groups using
+the dowdall score.
+The table in 5.4 shows, that the top three cipher suites in our
+measurements are different from the paper, with
+TLS\_AES\_128\_GCM\_SHA256 being the most popular cipher suite in our
+measurements,
+while it was ranked third in the paper. The second most popular
+cipher suite in our measurements is TLS\_AES\_256\_GCM\_SHA384, which
+was ranked first in the paper.
+The third most popular cipher suite in our measurements is
+TLS\_ECDHE\_ECDSA\_WITH\_AES\_128\_CBC\_SHA, which was not in the top
+ten of the paper.
+The group ranks are also different, with X25519MLKEM768 being the
+most popular group in our measurements, while it was not in the top
+ten of the paper.
+The second most popular group in our measurements is X25519, which
+was ranked first in the paper. The third most popular group in our
+measurements is secp256r1, which was ranked second in the paper.
+In contrast to the paper, we measured three post-quantum hybrid
+groups in our top ten. This change could reflect the post-quantum
+deployment since then and indicates an wider adoption of post-quantum
+hybrid groups in TLS 1.3.
+However, we only analyzed the top ten groups and cannot draw
+conclusions about the overall adoption of post-quantum hybrid groups in TLS 1.3.
+Furthermore, the different target set, measurement date and list
+filtering methods limit direct comparison.
+
 \subsection{Deprecated cipher suites}
 There is a significant deviation in the number of targets supporting deprecated
 cipher suits in our results compared to the paper. Our scans found a total of
@@ -481,42 +558,6 @@ not reveal any sensitive private information. Moreover, we did focus on publicly
 available servers, which are less likely to have problems managing the increased
 load put upon them by our scans.
 
-\subsection{Overview and cost}
-
-As stated in the table in 5.1, our scanner sent 71031 ClientHellos to the 1600 assigned targets, which is 13.39\% of the total ClientHellos sent in the paper. 
-The mean ClientHellos per target was 44.39, which is 85\% higher than the mean of 24.0 reported in the paper. 
-This is probably due to our scanner not minimizing the probe sequence, resulting in a higher probe count. 
-Additionally, we had 122 targets (7.63\%) with zero ClientHellos and 124 targets (7.75\%) where an error occurred for all four TLS probes. 
-However, we were able to obtain output coverage for all 1600 targets, with no blocklisted targets.
-
-\subsection{TLS versions}
-
-The table in 5.2 shows, that in comparison, TLS 1.0 and 1.1 support (connections with success outcome) is less than half that in the paper, likely due to their deprecation and the paper being published in 2023. 
-Furthermore, the different target set may also cause these different results.
-While the paper states 0.32\% aborts in TLS 1.2, we measured a significantly higher value of 9.35\%. In TLS 1.3 our results vary as well. We found 18 connections aborting TLS 1.3, whereas the paper measured 0\% of connections aborting TLS 1.3. These 18 targets rejected every version. We did not further verify the cause of this.
-As to be expected with wider TLS 1.3 deployment, the TLS 1.3 sucess rate increased by 12.29\% compared to the paper.
-We could not find downgrades for TLS 1.0 to 1.2. Every target accepting an older version also accepted all newer ones up to TLS 1.2.
-
-\subsection{Preferences}
-
-We found a significantly higher client-preference rate for cipher suites than the paper, with 41.56\% of targets following the ClientHello order compared to 4.63\% in the paper.
-Possible explanations for this difference are a different target set and size, a different measurement date and a different scanner preference-detection method.
-The SCSV downgrade protection decreased slightly by 0.66 percentage points to 98.02\% compared to the papers 98.68\%.
-This difference should be interpreted with caution, as our SCSV measurement was based on 1111 determinate results compared to 2101497 in the paper.
-Our measurements may support a similar SCSV implementation trend as the paper, but we cannot draw meaningful conclusions from this comparison due to the small sample size.
-
-\subsection{Popular parameters}
-
-To have comparable results with the paper, we used the same methodology as the paper to rank the cipher suites and groups using the dowdall score.
-The table in 5.4 shows, that the top three cipher suites in our measurements are different from the paper, with TLS\_AES\_128\_GCM\_SHA256 being the most popular cipher suite in our measurements,
-while it was ranked third in the paper. The second most popular cipher suite in our measurements is TLS\_AES\_256\_GCM\_SHA384, which was ranked first in the paper. 
-The third most popular cipher suite in our measurements is TLS\_ECDHE\_ECDSA\_WITH\_AES\_128\_CBC\_SHA, which was not in the top ten of the paper.
-The group ranks are also different, with X25519MLKEM768 being the most popular group in our measurements, while it was not in the top ten of the paper.
-The second most popular group in our measurements is X25519, which was ranked first in the paper. The third most popular group in our measurements is secp256r1, which was ranked second in the paper.
-In contrast to the paper, we measured three post-quantum hybrid groups in our top ten. This change could reflect the post-quantum deployment since then and indicates an wider adoption of post-quantum hybrid groups in TLS 1.3.
-However, we only analyzed the top ten groups and cannot draw conclusions about the overall adoption of post-quantum hybrid groups in TLS 1.3. 
-Furthermore, the different target set, measurement date and list filtering methods limit direct comparison.
-
 \section{Problems and solutions}
 The table lists the problems we encountered during the implementation of our
 scanner including the cause and the mitigation we applied to proceed
@@ -536,7 +577,6 @@ small scale tests of the scanner during the implementation process.
     We stopped sending key shares for any group to maximize valid responses. \\
 
 \end{fulltable}
-
 \section{AI use}
 
 \begin{fulltable}{YY}

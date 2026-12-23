@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  23 DEC 2026 16:32
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  23 DEC 2026 16:38
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -982,27 +982,27 @@ Package caption Warning: The option `hypcap=true' will be ignored for this
 (caption)                particular \caption on input line 416.
 See the caption package documentation for explanation.
 
-[8] [9] [10] (./REPORT.aux)
+[8] [9] [10] [11] (./REPORT.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `REPORT.out' has not changed.
-(rerunfilecheck)             Checksum: 5B78A637E5D24D44A41E4DBCBBC1FFE9;4419.
+(rerunfilecheck)             Checksum: A932A82BB12192F9825709A22E6650F9;4953.
  ) 
 Here is how much of TeX's memory you used:
- 17014 strings out of 469515
- 270501 string characters out of 5470806
+ 17029 strings out of 469515
+ 270692 string characters out of 5470806
  760211 words of memory out of 5000000
- 45262 multiletter control sequences out of 15000+600000
- 687862 words of font info for 158 fonts, out of 8000000 for 9000
+ 45266 multiletter control sequences out of 15000+600000
+ 688111 words of font info for 161 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  75i,9n,79p,1003b,563s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmmi10.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmr17.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmtt10.pfb>
-Output written on REPORT.pdf (10 pages, 209507 bytes).
+Output written on REPORT.pdf (11 pages, 213753 bytes).
 PDF statistics:
- 223 PDF objects out of 1000 (max. 8388607)
- 193 compressed objects within 2 object streams
- 47 named destinations out of 1000 (max. 500000)
- 33993 words of extra memory for PDF output out of 35830 (max. 10000000)
+ 245 PDF objects out of 1000 (max. 8388607)
+ 213 compressed objects within 3 object streams
+ 52 named destinations out of 1000 (max. 500000)
+ 34025 words of extra memory for PDF output out of 35830 (max. 10000000)
 
